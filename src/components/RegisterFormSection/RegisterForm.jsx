@@ -21,7 +21,7 @@ const RegisterForm = () => {
         postalCode: '',
         town: '',
         province: 'Stockholm',
-        prefix: '',
+        prefix: '+46',
         phone: '',
         specialNotes: '',
         receivePromotions: null
@@ -81,10 +81,17 @@ const RegisterForm = () => {
         }
 
         if (!formData.addressLine1.trim()) newErrors.addressLine1 = "Address is required";
-        if (!formData.postalCode.trim()) newErrors.postalCode = "Postal code is required";
+        if (!formData.postalCode.trim()) {
+            newErrors.postalCode = "Postal code is required";
+        } else if (!/^\d{5}$/.test(formData.postalCode.replace(/\s/g, ""))) {
+            newErrors.postalCode = "Please enter a valid Swedish postal code.";
+        }
         if (!formData.town.trim()) newErrors.town = "Town is required";
-        if (!formData.prefix.trim()) newErrors.prefix = "Prefix is required";
-        if (!formData.phone.trim()) newErrors.phone = "Phone is required";
+        if (!formData.phone.trim()) {
+            newErrors.phone = "Phone number is required";
+        } else if (!/^(?:0?7[0-9]{8})$/.test(formData.phone.replace(/\s/g, ""))) {
+            newErrors.phone = "Please enter a valid Swedish mobile number.";
+        }
 
         if (!formData.receivePromotions) {
             newErrors.receivePromotions = "Please select whether you want to receive promotions and news.";
@@ -121,8 +128,8 @@ const RegisterForm = () => {
             confirm_password: formData.confirmPassword,
             first_name: formData.name,
             last_name: formData.surname,
-            phone_prefix: formData.prefix,
-            phone: formData.phone,
+            phone_prefix: "+46",
+            phone: formData.phone.replace(/\s/g, "").replace(/^0/, ""),
             receive_promotions: formData.receivePromotions === 'yes',
             address: {
                 house_name: formData.addressLine2 || "",
@@ -161,6 +168,27 @@ const RegisterForm = () => {
                     fieldErrors.submit = data.detail || data.message || "Registration failed. Please check details and try again.";
                 }
                 setErrors(fieldErrors);
+
+                const refs = [
+                    [fieldErrors.name, nameRef],
+                    [fieldErrors.surname, surnameRef],
+                    [fieldErrors.email, emailRef],
+                    [fieldErrors.password, passwordRef],
+                    [fieldErrors.confirmPassword, confirmPasswordRef],
+                    [fieldErrors.phone, phoneRef],
+                    [fieldErrors.prefix, prefixRef],
+                ];
+
+                for (const [error, ref] of refs) {
+                    if (error && ref.current) {
+                        ref.current.scrollIntoView({
+                            behavior: "smooth",
+                            block: "center"
+                        });
+                        ref.current.focus();
+                        break;
+                    }
+                }
             } else {
                 setErrors({ submit: "Registration failed. Please check details and try again." });
             }
@@ -230,7 +258,7 @@ const RegisterForm = () => {
                     </div>
                     <div className="w-full md:max-w-[257px] lg:max-w-[326px]">
                         <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%] mb-2">
-                            <span className="text-[#CC0000]">*</span> confirm password
+                            <span className="text-[#CC0000]">*</span> Confirm Password
                         </label>
                         <div className="relative w-full">
                             <input
@@ -288,13 +316,17 @@ const RegisterForm = () => {
                         <input name="province" value="Stockholm" disabled className="w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none text-[#808080] cursor-not-allowed" />
                     </div>
                     <div className="w-full flex gap-3">
-                        <div className="w-[60px] md:w-[70px] shrink-0">
-                            <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%] mb-2">Prefix</label>
-                            <input ref={prefixRef} name="prefix" onChange={handleChange} className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none text-center ${errors.prefix ? 'border border-[#CC0000]' : ''}`} />
+                        <div className="w-[75px] md:w-[85px] shrink-0">
+                             <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%] mb-2">
+                                 <span className="text-[#CC0000]">*</span> Prefix
+                             </label>                           
+                             <input ref={prefixRef} name="prefix" onChange={handleChange} value="+46" readOnly className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none text-center ${errors.prefix ? 'border border-[#CC0000]' : ''}`} />
                             {errors.prefix && <p className="text-[#CC0000] font-inter text-[10px] md:text-[12px] xl:text-[14px] mt-2">{errors.prefix}</p>}
                         </div>
                         <div className="w-full">
-                            <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%] mb-2">Phone</label>
+                            <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%] mb-2">
+                                <span className="text-[#CC0000]">*</span> Phone
+                            </label>       
                             <input ref={phoneRef} name="phone" onChange={handleChange} className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.phone ? 'border border-[#CC0000]' : ''}`} />
                             {errors.phone && <p className="text-[#CC0000] font-inter text-[10px] md:text-[12px] xl:text-[14px] mt-2">{errors.phone}</p>}
                         </div>
