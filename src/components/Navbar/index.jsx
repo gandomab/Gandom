@@ -4,15 +4,18 @@ import { RxHamburgerMenu, RxCross2 } from "react-icons/rx";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useCart } from "../../contexts/CartContext";
 import { useLanguage } from "../../contexts/LanguageContext";
+import { useUser } from "../../contexts/UserContext";
 import { IoPerson } from "react-icons/io5";
 
 const Navbar = () => {
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isAccountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [logoutMessage, setLogoutMessage] = useState("");
   const location = useLocation();
   const navigate = useNavigate();
   const { cart } = useCart();
   const { lang, setLang, t } = useLanguage();
-
+  const { user, logout } = useUser();
   // this is for the total number of items in the cart
   const totalItems = cart.reduce((acc, item) => acc + item.quantity, 0);
 
@@ -88,7 +91,8 @@ const Navbar = () => {
   );
 
   return (
-    <div className="flex items-center justify-end gap-6 relative xl:translate-y-[9px]">
+  <>
+    <div className="flex items-center justify-end gap-6 relative z-[100] xl:translate-y-[9px]">
       {/* Desktop Navbar */}
       <div className="hidden lg:flex items-center gap-6">
         {links.map((link) => (
@@ -127,18 +131,50 @@ const Navbar = () => {
         <button
           type="button"
           onClick={() => {
-            const event = new CustomEvent("gandom:unsaved-navigate", {
-              detail: { to: "/login" },
-              cancelable: true,
-            });
-            if (window.dispatchEvent(event)) {
-              navigate("/login");
+            if (user) {
+              setAccountMenuOpen(!isAccountMenuOpen);
+            } else {
+              const event = new CustomEvent("gandom:unsaved-navigate", {
+                detail: { to: "/login" },
+                cancelable: true,
+              });
+
+              if (window.dispatchEvent(event)) {
+                navigate("/login");
+              }
             }
           }}
-          className={`relative p-2 rounded hover:text-primary ${location.pathname === '/login' || location.pathname === '/register' ? 'text-[#E6B220]' : 'text-black'}`}
+          className={`relative p-2 rounded hover:text-primary ${
+            location.pathname === '/login' || location.pathname === '/register'
+              ? 'text-[#E6B220]'
+              : 'text-black'
+          }`}
         >
           <IoPerson className="w-[19px] h-[24px]" />
         </button>
+        {user && isAccountMenuOpen && (
+          <div className="absolute top-full right-0 mt-2 w-48 bg-white shadow-lg rounded-lg p-4 z-50">
+            <p className="font-inter font-semibold text-black mb-3">
+              {user.first_name} {user.last_name}
+            </p>
+
+            <button
+              onClick={() => {
+                logout();
+                setAccountMenuOpen(false);
+                navigate("/");
+                setLogoutMessage("You have been logged out successfully.");
+
+                setTimeout(() => {
+                  setLogoutMessage("");
+                }, 3000);
+              }}
+              className="w-full text-left text-red-600 hover:text-red-800 font-inter"
+            >
+              Logout
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Tablet & Mobile Hamburger + Cart */}
@@ -165,21 +201,31 @@ const Navbar = () => {
           )}
         </button>
         <button
-          type="button"
-          onClick={() => {
-            const event = new CustomEvent("gandom:unsaved-navigate", {
-              detail: { to: "/login" },
-              cancelable: true,
-            });
-            if (window.dispatchEvent(event)) {
-              navigate("/login");
-              setMobileMenuOpen(false);
-            }
-          }}
-          className={`relative p-2 rounded hover:text-primary ${location.pathname === '/login' || location.pathname === '/register' ? 'text-[#E6B220]' : 'text-black'}`}
-        >
-          <IoPerson className="w-[18px] h-[16px] md:w-[28px] md:h-[24px] lg:w-[24px] lg:h-[20px]" />
-        </button>
+  type="button"
+  onClick={() => {
+    if (user) {
+      setAccountMenuOpen(!isAccountMenuOpen);
+      setMobileMenuOpen(false);
+    } else {
+      const event = new CustomEvent("gandom:unsaved-navigate", {
+        detail: { to: "/login" },
+        cancelable: true,
+      });
+
+      if (window.dispatchEvent(event)) {
+        navigate("/login");
+        setMobileMenuOpen(false);
+      }
+    }
+  }}
+  className={`relative p-2 rounded hover:text-primary ${
+    location.pathname === '/login' || location.pathname === '/register'
+      ? 'text-[#E6B220]'
+      : 'text-black'
+  }`}
+>
+  <IoPerson className="w-[18px] h-[16px] md:w-[28px] md:h-[24px] lg:w-[24px] lg:h-[20px]" />
+</button>
         <button
           type="button"
           className={`p-2 rounded hover:text-primary ${isMobileMenuOpen ? 'text-primary' : 'text-black'}`}
@@ -192,6 +238,31 @@ const Navbar = () => {
           )}
         </button>
       </div>
+
+      {/* Mobile Account Dropdown */}
+      {user && isAccountMenuOpen && (
+        <div className="absolute top-full right-0 mt-2 w-48 bg-white shadow-lg rounded-lg p-4 z-50 lg:hidden">
+          <p className="font-inter font-semibold text-black mb-3">
+            {user.first_name} {user.last_name}
+          </p>
+
+          <button
+            onClick={() => {
+              logout();
+              setAccountMenuOpen(false);
+              navigate("/");
+              setLogoutMessage("You have been logged out successfully.");
+
+              setTimeout(() => {
+                setLogoutMessage("");
+              }, 3000);
+            }}
+            className="w-full text-left text-red-600 hover:text-red-800 font-inter"
+          >
+            Logout
+          </button>
+        </div>
+      )}
 
       {/* Mobile & Tablet Menu */}
       {isMobileMenuOpen && (
@@ -221,6 +292,22 @@ const Navbar = () => {
         </div>
       )}
     </div>
+
+     {/* Logout Success Popup */}
+     {logoutMessage && (
+       <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/30">
+        <div className="bg-white rounded-xl shadow-2xl px-8 py-6 text-center max-w-sm mx-4">
+          <div className="text-green-600 text-4xl mb-3">✓</div>
+          <h3 className="text-xl font-semibold text-gray-800 mb-2">
+            Successfully Logged Out!
+          </h3>
+          <p className="text-gray-600">
+            You have been logged out successfully.
+          </p>
+        </div>
+      </div>
+        )}
+  </>
   );
 };
 

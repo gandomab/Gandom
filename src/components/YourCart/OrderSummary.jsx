@@ -1,21 +1,36 @@
 import { useCart } from "../../contexts/CartContext";
 import { useNavigate } from "react-router-dom";
+import { useUser } from "../../contexts/UserContext";
 
 const OrderSummary = () => {
-const { totalCost, deliveryFee, clearCart, cart, scheduledDelivery } = useCart();    
+const { totalCost, deliveryFee, clearCart, cart, scheduledDelivery } = useCart();
 const navigate = useNavigate();
+const { user, isGuest } = useUser();
     const FREE_SHIPPING_THRESHOLD = 500;
     const remainingForFree = FREE_SHIPPING_THRESHOLD - totalCost;
 
-    const handleClick = () => {
-        navigate("/productsPage");
-        window.scrollTo(0, 0);
-    };
+    // Continue shopping
+const handleClick = () => {
+    navigate("/productsPage");
+    window.scrollTo(0, 0);
+};
 
-    const handleCheckout = () => {
-        navigate("/login");
+// Checkout
+const handleCheckout = () => {
+    if (cart.length === 0) {
+        navigate("/your-cart");
         window.scrollTo(0, 0);
-    };
+        return;
+    }
+
+    if (user || isGuest) {
+        navigate("/address");
+    } else {
+        navigate("/login");
+    }
+
+    window.scrollTo(0, 0);
+};
 
     return (
         <div className="h-full flex flex-col">

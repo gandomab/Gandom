@@ -43,18 +43,22 @@ const LoginForm = () => {
         }
 
         setIsLoading(true);
-        try {
-            await login(email, password);
-            setPopupInfo({
-                isOpen: true,
-                title: "Welcome back!",
-                message: "Confirming your delivery address..."
-            });
-            setTimeout(() => {
-                navigate('/address');
-                window.scrollTo(0, 0);
-            }, 1500);
-        } catch (err) {
+try {
+    await login(email, password);
+
+    setPopupInfo({
+        isOpen: true,
+        title: "Welcome back!",
+        message: "Login successful. Welcome to Gandom!"
+    });
+
+    setTimeout(() => {
+        navigate('/');
+        window.scrollTo(0, 0);
+    }, 1500);
+
+} catch (err) {
+
             console.error("Login error:", err);
             if (err.response?.data) {
                 const data = err.response.data;
@@ -62,10 +66,24 @@ const LoginForm = () => {
                 if (data.email) fieldErrors.email = Array.isArray(data.email) ? data.email[0] : data.email;
                 if (data.password) fieldErrors.password = Array.isArray(data.password) ? data.password[0] : data.password;
 
-                if (data.non_field_errors) {
-                    fieldErrors.submit = Array.isArray(data.non_field_errors) ? data.non_field_errors[0] : data.non_field_errors;
+                const errorMessage = String(
+                    data.detail || data.message || data.non_field_errors?.[0] || ""
+                ).toLowerCase();
+
+                if (
+                    err.response.status === 429 ||
+                    errorMessage.includes("throttle") ||
+                    errorMessage.includes("rate limit") ||
+                    errorMessage.includes("too many requests")
+                ) {
+                    fieldErrors.submit =
+                        "Too many login attempts. Please wait a minute before trying again.";
+                } else if (data.non_field_errors) {
+                    fieldErrors.submit = Array.isArray(data.non_field_errors)
+                        ? data.non_field_errors[0]
+                        : data.non_field_errors;
                 } else if (Object.keys(fieldErrors).length === 0) {
-                    fieldErrors.submit = data.detail || data.message || "Invalid email or password.";
+                    fieldErrors.submit = "Invalid email or password.";
                 }
                 setErrors(fieldErrors);
             } else {

@@ -7,10 +7,14 @@ const api = axios.create({
     },
 });
 
-// Request interceptor to dynamically inject the JWT access token
+
+
+
+// Request interceptor to attach JWT access token
 api.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem("accessToken");
+
         const isPublicEndpoint =
             config.url && (
                 config.url.includes("/api/products/") ||
@@ -20,32 +24,80 @@ api.interceptors.request.use(
             );
 
         if (token && !isPublicEndpoint) {
-            config.headers['Authorization'] = `Bearer ${token}`;
+            config.headers = config.headers || {};
+            config.headers["Authorization"] = `Bearer ${token}`;
         }
+
         return config;
     },
-    (error) => {
-        return Promise.reject(error);
-    }
+    (error) => Promise.reject(error)
 );
 
-// Response interceptor to clear credentials on unauthorized/forbidden errors
+// Response interceptor to refresh expired access tokens
 api.interceptors.response.use(
     (response) => response,
-    (error) => {
-        if (error.response?.status === 401 || error.response?.status === 403) {
-            // Expired or invalid token detected - clear credentials
-            localStorage.removeItem('accessToken');
-            localStorage.removeItem('refreshToken');
-            localStorage.removeItem('userProfile');
-            localStorage.removeItem('isGuest');
+    async (error) => {
+        const originalRequest = error.config;
 
-            // Redirect to login page
-            window.location.href = '/login';
+        const isLoginRequest =
+            originalRequest?.url?.includes("/api/accounts/login/");
+
+        const isRefreshRequest =
+            originalRequest?.url?.includes("/api/accounts/token/refresh/");
+
+        if (
+            error.response?.status === 401 &&
+            !isLoginRequest &&
+            !isRefreshRequest &&
+            !originalRequest?._retry
+        ) {
+            originalRequest._retry = true;
+
+            const refreshToken = localStorage.getItem("refreshToken");
+
+            if (refreshToken) {
+                try {
+                    const response = await axios.post(
+                        `${api.defaults.baseURL}/api/accounts/token/refresh/`,
+                        { refresh: refreshToken },
+                        {
+                            headers: {
+                                "Content-Type": "application/json",
+                            },
+                        }
+                    );
+
+                    const newAccessToken = response.data.access;
+
+                    localStorage.setItem("accessToken", newAccessToken);
+
+                    originalRequest.headers =
+                        originalRequest.headers || {};
+
+                    originalRequest.headers["Authorization"] =
+                        `Bearer ${newAccessToken}`;
+
+                    return api(originalRequest);
+
+                } catch (refreshError) {
+                    console.error("Token refresh failed:", refreshError);
+                }
+            }
+
+            // Refresh failed or refresh token is unavailable
+            localStorage.removeItem("accessToken");
+            localStorage.removeItem("refreshToken");
+            localStorage.removeItem("userProfile");
+            localStorage.removeItem("isGuest");
+
+            window.location.href = "/login";
         }
+
         return Promise.reject(error);
     }
 );
+
+
 
 // products and categories service api
 export const productService = {

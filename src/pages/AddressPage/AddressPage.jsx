@@ -81,7 +81,9 @@ const AddressPage = () => {
             const fetchSavedAddress = async () => {
                 setLoadingAddress(true);
                 try {
-                    const savedAddress = await addressService.getSavedAddress();
+                    const response = await addressService.getSavedAddress();
+                    const savedAddress = response?.address;
+
                     if (savedAddress && Object.keys(savedAddress).length > 0) {
                         setInitialAddress(savedAddress);
                         setFormData(prev => ({
