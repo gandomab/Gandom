@@ -24,18 +24,23 @@ import RegisterPage from "./pages/RegisterPage/RegisterPage.jsx";
 import AddressPage from "./pages/AddressPage/AddressPage.jsx";
 import WhatsAppButton from "./components/WhatsAppButton";
 import SubscriptionPage from "./pages/SubscriptionPage/SubscriptionPage.jsx";
-
+import TermsPage from "./pages/LegalPages/TermsPage.jsx";
+import PrivacyPage from "./pages/LegalPages/PrivacyPage.jsx";
+import CookiesPage from "./pages/LegalPages/CookiesPage.jsx";
+import NotFoundPage from "./pages/NotFoundPage/NotFoundPage.jsx";
+import PageTitleUpdater from "./components/PageTitleUpdater/PageTitleUpdater.jsx";
+import { LanguageProvider } from "./contexts/LanguageContext";
 
 function App() {
   return (
+    <LanguageProvider>
     <div className="flex flex-col min-h-screen w-full bg-beigebg">
+      <PageTitleUpdater />
       <Header />
 
       <main className="bg-beigebg flex-grow w-full">
         <Routes>
-
           {/* Home page */}
-
           <Route
             path="/"
             element={
@@ -53,6 +58,10 @@ function App() {
             }
           />
 
+          {/* Legal pages */}
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/cookies" element={<CookiesPage />} />
 
           {/* Dishes pages */}
           <Route path="/productsPage" element={<ProductsPage />} />
@@ -72,14 +81,15 @@ function App() {
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/address" element={<AddressPage />} />
 
-
+          {/* Catch-all 404 route */}
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
 
       <Footer />
       <WhatsAppButton />
     </div>
-
+    </LanguageProvider>
   );
 }
 

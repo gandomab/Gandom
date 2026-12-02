@@ -93,7 +93,7 @@ const Footer = () => {
               </h3>
               <div className="flex flex-row md:flex-col gap-2 md:gap-1">
                 <a
-                  href="https://www.instagram.com/"
+                  href="https://www.instagram.com/gandom.tastefusion/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 hover:underline"
@@ -102,7 +102,7 @@ const Footer = () => {
                   <p className="hidden md:block md:text-[13px] lg:text-[20px]">Instagram</p>
                 </a>
                 <a
-                  href="https://www.facebook.com/"
+                  href="https://www.facebook.com/gandom.tastefusion/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 hover:underline"
@@ -141,9 +141,24 @@ const Footer = () => {
 
         </div>
 
-        {/* Copyright */}
-        <div className="text-center pt-6  ">
-          <p className="font-inter font-normal leading-[150%] tracking-[-1.9%] text-[8px] md:text-[11px] lg:text-[14px]">Copyright © 2026 Company Gandom. All Rights Reserved.</p>
+        {/* Legal Links & Copyright */}
+        <div className="text-center pt-8 space-y-2">
+          <div className="flex flex-wrap justify-center items-center gap-3 md:gap-6 font-inter font-normal text-[10px] md:text-[12px] lg:text-[14px]">
+            <Link to="/terms" onClick={scrollToTop} className="hover:underline">
+              Terms &amp; Conditions
+            </Link>
+            <span>|</span>
+            <Link to="/privacy" onClick={scrollToTop} className="hover:underline">
+              Privacy Policy
+            </Link>
+            <span>|</span>
+            <Link to="/cookies" onClick={scrollToTop} className="hover:underline">
+              Cookie Policy
+            </Link>
+          </div>
+          <p className="font-inter font-normal leading-[150%] tracking-[-1.9%] text-[8px] md:text-[11px] lg:text-[14px]">
+            Copyright © 2026 Company Gandom. All Rights Reserved.
+          </p>
         </div>
       </div>
     </footer>

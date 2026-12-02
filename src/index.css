@@ -12,14 +12,14 @@ body,
 
 @font-face {
   font-family: "Lexend";
-  src: url("./src/assets/fonts/Lexend-Light.ttf") format("truetype");
-  font-weight: 400;
+  src: url("./assets/fonts/Lexend-Light.ttf") format("truetype");
+  font-weight: 300;
   font-style: normal;
 }
 
 @font-face {
   font-family: "Lexend";
-  src: url("./src/assets/fonts/Lexend-Regular.ttf") format("truetype");
+  src: url("./assets/fonts/Lexend-Regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
 }
@@ -75,9 +75,22 @@ body,
 
 /* Fix browser autofill background color */
 input:-webkit-autofill,
-input:-webkit-autofill:hover, 
-input:-webkit-autofill:focus, 
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
 input:-webkit-autofill:active {
   transition: background-color 5000s ease-in-out 0s;
   -webkit-text-fill-color: inherit !important;
+}
+
+/* Hide Google Translate default banner & gadget */
+.goog-te-banner-frame.skiptranslate,
+.goog-te-gadget-simple,
+#goog-gt-tt,
+.goog-te-balloon-frame {
+  display: none !important;
+}
+
+body {
+  top: 0px !important;
+  position: static !important;
 }
