@@ -48,37 +48,89 @@ const FAQS = [
   },
 ];
 
+const INITIAL_FORM_STATE = {
+  name: "",
+  email: "",
+  phone: "",
+  preferredPlan: "5 Meals / Week",
+};
+
 const SubscriptionPage = () => {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    preferredPlan: "5 Meals / Week",
-  });
+  const [formData, setFormData] = useState(INITIAL_FORM_STATE);
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
   const handlePlanSelect = (planName) => {
     setFormData((prev) => ({ ...prev, preferredPlan: planName }));
     setSubmitted(false);
+    setError("");
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    setError("");
+    if (error) setError("");
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.name.trim() || !formData.email.trim() || !formData.phone.trim()) {
+    if (isSubmitting) return;
+
+    const trimmedName = formData.name.trim();
+    const trimmedEmail = formData.email.trim();
+    const trimmedPhone = formData.phone.trim();
+
+    if (!trimmedName || !trimmedEmail || !trimmedPhone) {
       setError("Please fill in your name, email, and phone number.");
       return;
     }
 
+
     // When your backend endpoint or form service is ready, you can send a POST request here
     // Example: await api.post("/subscriptions/", formData);
     setSubmitted(true);
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(trimmedEmail)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setError("");
+
+    try {
+      const payload = {
+        name: trimmedName,
+        email: trimmedEmail,
+        phone: trimmedPhone,
+        preferred_plan: formData.preferredPlan,
+      };
+
+      // Wire your backend service here when ready, e.g.:
+      // await subscriptionService.create(payload);
+      await new Promise((resolve) => setTimeout(resolve, 300));
+
+      setFormData({
+        ...formData,
+        name: trimmedName,
+        email: trimmedEmail,
+        phone: trimmedPhone,
+      });
+      setSubmitted(true);
+    } catch (err) {
+      console.error("Failed to submit subscription request:", err);
+      setError("Could not submit your request right now. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleReset = () => {
+    setFormData(INITIAL_FORM_STATE);
+    setSubmitted(false);
+    setError("");
   };
 
   return (
@@ -129,7 +181,15 @@ const SubscriptionPage = () => {
             return (
               <div
                 key={plan.id}
+                role="button"
+                tabIndex={0}
                 onClick={() => handlePlanSelect(plan.name)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handlePlanSelect(plan.name);
+                  }
+                }}
                 className={`cursor-pointer rounded-2xl p-6 border-2 transition-all space-y-3 ${
                   isSelected
                     ? "border-[#E6B220] bg-[#E6B220]/5"
@@ -170,7 +230,10 @@ const SubscriptionPage = () => {
       </section>
 
       {/* 5. Sign-Up Form */}
-      <section className="max-w-xl mx-auto border border-gray-200 rounded-2xl p-6 md:p-8 bg-white shadow-sm space-y-5">
+      <section
+        id="subscription-form"
+        className="max-w-xl mx-auto border border-gray-200 rounded-2xl p-6 md:p-8 bg-white shadow-sm space-y-5"
+      >
         <div className="space-y-1">
           <h2 className="text-2xl font-bold">Join the Weekly Subscription</h2>
           <p className="text-sm text-gray-600">
@@ -179,17 +242,29 @@ const SubscriptionPage = () => {
         </div>
 
         {submitted ? (
-          <div className="rounded-xl bg-green-50 border border-green-200 p-4 text-sm text-green-800 space-y-1">
-            <p className="font-bold">Thank you for signing up!</p>
-            <p>
-              We received your request for <strong>{formData.preferredPlan}</strong> and will contact you soon.
-            </p>
+          <div className="rounded-xl bg-green-50 border border-green-200 p-4 text-sm text-green-800 space-y-3">
+            <div className="space-y-1">
+              <p className="font-bold">Thank you for signing up!</p>
+              <p>
+                We received your request for <strong>{formData.preferredPlan}</strong> and will contact you soon.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleReset}
+              className="text-xs font-semibold underline text-green-900 hover:opacity-80 cursor-pointer"
+            >
+              Submit another request
+            </button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div>
-              <label className="block text-sm font-semibold mb-1">Name</label>
+              <label htmlFor="sub-name" className="block text-sm font-semibold mb-1">
+                Name
+              </label>
               <input
+                id="sub-name"
                 type="text"
                 name="name"
                 value={formData.name}
@@ -200,8 +275,11 @@ const SubscriptionPage = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold mb-1">Email</label>
+              <label htmlFor="sub-email" className="block text-sm font-semibold mb-1">
+                Email
+              </label>
               <input
+                id="sub-email"
                 type="email"
                 name="email"
                 value={formData.email}
@@ -212,8 +290,11 @@ const SubscriptionPage = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold mb-1">Phone</label>
+              <label htmlFor="sub-phone" className="block text-sm font-semibold mb-1">
+                Phone
+              </label>
               <input
+                id="sub-phone"
                 type="tel"
                 name="phone"
                 value={formData.phone}
@@ -224,8 +305,11 @@ const SubscriptionPage = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold mb-1">Preferred Plan</label>
+              <label htmlFor="sub-plan" className="block text-sm font-semibold mb-1">
+                Preferred Plan
+              </label>
               <select
+                id="sub-plan"
                 name="preferredPlan"
                 value={formData.preferredPlan}
                 onChange={handleChange}
@@ -236,13 +320,18 @@ const SubscriptionPage = () => {
               </select>
             </div>
 
-            {error && <p className="text-sm text-red-600">{error}</p>}
+            {error && (
+              <p role="alert" className="text-sm text-red-600">
+                {error}
+              </p>
+            )}
 
             <button
               type="submit"
-              className="w-full py-3 rounded-[20px] bg-[#E6B220] text-white font-bold text-sm md:text-base hover:opacity-95 transition-opacity cursor-pointer"
+              disabled={isSubmitting}
+              className="w-full py-3 rounded-[20px] bg-[#E6B220] text-white font-bold text-sm md:text-base hover:opacity-95 transition-opacity cursor-pointer disabled:opacity-60"
             >
-              Request Subscription
+              {isSubmitting ? "Submitting..." : "Request Subscription"}
             </button>
           </form>
         )}

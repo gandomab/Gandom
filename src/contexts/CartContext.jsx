@@ -15,28 +15,37 @@ export const CartProvider = ({ children }) => {
             return false;
         };
 
-        // Sanitize legacy items to ensure they all have a cartItemId
-        return parsed.map((item) => {
-            if (!item.cartItemId) {
-                const isCustomizable = checkCustomizable(item);
-                const hasCustomizations = item.selectedCustomizations && item.selectedCustomizations.length > 0;
-                let cartItemId;
-                if (isCustomizable) {
-                    if (hasCustomizations) {
-                        const sortedCustomizations = [...item.selectedCustomizations].sort().join('|');
-                        cartItemId = `${item.id}-${sortedCustomizations}`;
-                    } else {
-                        // Unique ID for customizable items with no selections
-                        cartItemId = `${item.id}-none-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
-                    }
+        // Sanitize and merge any duplicate "-none-..." items into a single stable cartItemId
+        const normalized = [];
+        for (const item of parsed) {
+            const isCustomizable = checkCustomizable(item);
+            const hasCustomizations = item.selectedCustomizations && item.selectedCustomizations.length > 0;
+
+            let cartItemId = item.cartItemId;
+            if (isCustomizable) {
+                if (hasCustomizations) {
+                    const sortedCustomizations = [...item.selectedCustomizations].sort().join('|');
+                    cartItemId = `${item.id}-${sortedCustomizations}`;
                 } else {
-                    // Stable ID for standard items
-                    cartItemId = `${item.id}-`;
+                    // Stable ID for customizable items with no selections
+                    cartItemId = `${item.id}-none`;
                 }
-                return { ...item, cartItemId };
+            } else {
+                // Stable ID for standard items
+                cartItemId = `${item.id}-`;
             }
-            return item;
-        });
+
+            const existingIndex = normalized.findIndex((i) => i.cartItemId === cartItemId);
+            if (existingIndex > -1) {
+                normalized[existingIndex] = {
+                    ...normalized[existingIndex],
+                    quantity: normalized[existingIndex].quantity + (item.quantity || 1),
+                };
+            } else {
+                normalized.push({ ...item, cartItemId });
+            }
+        }
+        return normalized;
     });
 
     const [deliveryFee, setDeliveryFee] = useState(50.00);
@@ -90,8 +99,8 @@ export const CartProvider = ({ children }) => {
                 const sortedCustomizations = [...customizations].sort().join('|');
                 return `${product.id}-${sortedCustomizations}`;
             } else {
-                // If it is customizable but has no options selected, it should be treated as unique
-                return `${product.id}-none-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+                // Stable ID so adding a dish without choosing options merges quantity (#34 fix)
+                return `${product.id}-none`;
             }
         } else {
             // Standard product gets a stable identifier
@@ -169,7 +178,6 @@ export const CartProvider = ({ children }) => {
         localStorage.removeItem('createdOrderDetails');
         localStorage.removeItem('createdOrderCheckoutToken');
     };
-
 
     return (
         <CartContext.Provider value={{ cart, addToCart, updateQuantity, removeFromCart, clearCart, totalCost, deliveryFee, scheduledDelivery, setScheduledDelivery, createdOrderId, setCreatedOrderId }}>

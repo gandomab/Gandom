@@ -42,6 +42,21 @@ const ProductDetails = ({ product }) => {
     // Nutrition information from Django API
     const nutrition = product.nutrition;
 
+    const formatNutritionValue = (value, unit) => {
+    if (value == null || value === "") return "";
+    const strVal = String(value).trim();
+    if (!unit) return strVal;
+
+    const escapedUnit = unit.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const trailingUnitRegex = new RegExp(`\\s*${escapedUnit}$`, "i");
+
+    if (trailingUnitRegex.test(strVal)) {
+        return strVal.replace(trailingUnitRegex, ` ${unit}`);
+    }
+
+    return `${strVal} ${unit}`;
+};
+
     const nutritionItems = nutrition
     ? [
         { name: "Calories", value: nutrition.calories, unit: "kcal", notes: nutrition.calories_notes },
@@ -153,7 +168,7 @@ const ProductDetails = ({ product }) => {
                     </span>
 
                     <span className="font-inter text-sm md:text-base">
-                        {item.value} {item.unit}
+                        {item.formattedValue}
                     </span>
 
                     <span className="font-inter text-sm md:text-base text-gray-600">

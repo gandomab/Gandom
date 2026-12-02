@@ -1,11 +1,39 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useMemo, useEffect } from "react";
 import { FaStar, FaStarHalfAlt, FaRegStar } from "react-icons/fa";
 import { reviews } from "../../data/customerreviewData";
+import { useLanguage } from "../../contexts/LanguageContext";
 
 // this component is for the customer reviews section on the home page
 const Cards = () => {
     const scrollRef = useRef(null);
     const [activeIndex, setActiveIndex] = useState(0);
+    const { lang } = useLanguage();
+
+    const visibleReviews = useMemo(() => {
+        const seenTexts = new Set();
+        const uniqueReviews = (reviews || []).filter((review) => {
+            const normalizedText = (review?.text || "").trim().toLowerCase();
+            if (!normalizedText || seenTexts.has(normalizedText)) {
+                return false;
+            }
+            seenTexts.add(normalizedText);
+            return true;
+        });
+
+        const currentLang = (lang || "EN").toUpperCase();
+        const langFiltered = uniqueReviews.filter(
+            (review) => !review.lang || review.lang.toUpperCase() === currentLang
+        );
+
+        return langFiltered.length > 0 ? langFiltered : uniqueReviews;
+    }, [lang]);
+
+    useEffect(() => {
+        setActiveIndex(0);
+        if (scrollRef.current) {
+            scrollRef.current.scrollTo({ left: 0, behavior: "auto" });
+        }
+    }, [visibleReviews.length]);
 
     // Update the active dot based on scroll position
     const handleScroll = () => {
@@ -78,7 +106,7 @@ const Cards = () => {
                 style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
             >
                 {/* this is the map function that maps through the reviews array and returns a card for each review */}
-                {reviews.map((review) => (
+                {visibleReviews.map((review) => (
                     <article
                         key={review.id}
                         className="px-10 py-10 flex flex-col justify-between w-[85vw] md:w-[450px] lg:w-[609px] shrink-0 snap-center">
@@ -118,7 +146,7 @@ const Cards = () => {
 
             {/* Pagination Dots */}
             <div className="flex justify-center items-center gap-3 mt-2">
-                {reviews.map((_, index) => (
+                {visibleReviews.map((_, index) => (
                     <button
                         key={index}
                         onClick={() => scrollTo(index)}
@@ -131,9 +159,6 @@ const Cards = () => {
             </div>
 
         </section>
-
-
-
     );
 };
 

@@ -1,7 +1,8 @@
-import { FaStar, FaStarHalfAlt, FaRegStar } from "react-icons/fa";
+import { FaStar } from "react-icons/fa";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { productService } from "../../services/api.js";
+
 // This component represents a single product card, displaying the product's image, name, price, and rating. It also includes a "View" button for more details.
 const ProductCard = ({ product }) => {
     const navigate = useNavigate();
@@ -12,6 +13,14 @@ const ProductCard = ({ product }) => {
 
     const baseImage = product.primary_image;
     const [currentImage, setCurrentImage] = useState(baseImage);
+
+    const isOutOfStock =
+        product.stock_status === "out_of_stock" ||
+        (product.stock_quantity !== undefined &&
+            product.stock_quantity !== null &&
+            Number(product.stock_quantity) <= 0);
+
+    const isFewLeft = !isOutOfStock && product.stock_status === "few_left";
 
     const handleViewClick = async (e) => {
         e.preventDefault();
@@ -29,15 +38,18 @@ const ProductCard = ({ product }) => {
             setLoading(false);
         }
     };
+
     return (
         <div className="bg-[#FFFFFF] border rounded-xl overflow-hidden w-full h-[331.46px] shadow-[4.73px_4.73px_16.9px_0.68px_rgba(0,0,0,0.25)]">
 
             {/* Top Section: Image */}
-            <div className="h-60 overflow-hidden">
+            <div className="relative h-60 overflow-hidden">
                 <img
                     src={currentImage || product.primary_image}
                     alt={product.name}
-                    className="w-full h-full object-cover"
+                    className={`w-full h-full object-cover transition-opacity ${
+                        isOutOfStock ? "opacity-60" : ""
+                    }`}
                     onMouseEnter={() => {
                         if (window.innerWidth > 1024 && product.images && product.images[1] && product.images[1].image) {
                             setCurrentImage(product.images[1].image);
@@ -47,6 +59,21 @@ const ProductCard = ({ product }) => {
                         setCurrentImage(product.primary_image);
                     }}
                 />
+
+                {isOutOfStock && (
+                    <span
+                        aria-label="Out of stock"
+                        className="absolute top-3 left-3 bg-[#CC0000] text-white font-inter font-bold text-xs px-3 py-1 rounded-full shadow-sm"
+                    >
+                        Out of Stock
+                    </span>
+                )}
+
+                {isFewLeft && (
+                    <span className="absolute top-3 left-3 bg-[#E6B220] text-white font-inter font-semibold text-xs px-3 py-1 rounded-full shadow-sm">
+                        Few left
+                    </span>
+                )}
             </div>
 
             {/* Bottom Section: Details */}
@@ -55,6 +82,11 @@ const ProductCard = ({ product }) => {
                 <div className="flex flex-col">
                     <h3 className="font-inter font-semibold text-2xl leading-[130%] line-clamp-1">{product.name}</h3>
                     <p className="text-[#426B1F] font-semibold h-[26px] text-[20px] leading-[130%]">{product.price} <span>{product.currency}</span></p>
+                    {isOutOfStock && (
+                        <span className="text-[#CC0000] font-inter font-bold text-xs mt-0.5">
+                            Out of Stock
+                        </span>
+                    )}
                 </div>
 
                 {/* Right Column: Rating and View Button */}

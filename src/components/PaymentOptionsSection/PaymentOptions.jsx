@@ -8,7 +8,6 @@ const PaymentOptions = () => {
 
     const handleOptionClick = (option) => {
         setSelectedOption(option);
-        // In the future, this will show the payment form
     };
 
     return (
@@ -22,22 +21,38 @@ const PaymentOptions = () => {
                     {/* Credit/Debit Card Option */}
                     <div className="w-1/2 md:w-full xl:w-1/2">
                         <button
+                            type="button"
                             onClick={() => handleOptionClick('card')}
-                            className="w-full h-[75px] md:h-[87px] lg:h-[130px] xl:h-[144px] flex flex-col items-center justify-center rounded-[12px] border border-black bg-[#E6B22080] focus:outline-none"
+                            className={`w-full h-[75px] md:h-[87px] lg:h-[130px] xl:h-[144px] flex flex-col items-center justify-center rounded-[12px] transition-all focus:outline-none ${
+                                selectedOption === 'card'
+                                    ? 'border-2 border-black bg-[#E6B220] shadow-md'
+                                    : 'border border-black bg-[#E6B22080] hover:bg-[#E6B220B3]'
+                            }`}
                         >
-                            {/* Icon */}
-                            <img src={CreditDebitIcon} alt="Credit/Debit Card Icon" className="h-[55px] md:h-[65px] lg:h-[75px] xl:h-[108px] object-contain transition-all duration-300 hover:scale-[1.02] active:scale-95 hover:drop-shadow-[0_4px_6px_rgba(0,0,0,0.25)] cursor-pointer" />
+                            <img
+                                src={CreditDebitIcon}
+                                alt="Credit/Debit Card Icon"
+                                className="h-[55px] md:h-[65px] lg:h-[75px] xl:h-[108px] object-contain transition-all duration-300 hover:scale-[1.02] active:scale-95 hover:drop-shadow-[0_4px_6px_rgba(0,0,0,0.25)] cursor-pointer"
+                            />
                         </button>
                     </div>
 
                     {/* Swish Option */}
                     <div className="w-1/2 md:w-full xl:w-1/2">
                         <button
+                            type="button"
                             onClick={() => handleOptionClick('swish')}
-                            className="w-full h-[75px] md:h-[87px] lg:h-[130px] xl:h-[144px] flex flex-col items-center justify-center rounded-[12px] border border-black bg-[#E6B22080] focus:outline-none"
+                            className={`w-full h-[75px] md:h-[87px] lg:h-[130px] xl:h-[144px] flex flex-col items-center justify-center rounded-[12px] transition-all focus:outline-none ${
+                                selectedOption === 'swish'
+                                    ? 'border-2 border-black bg-[#E6B220] shadow-md'
+                                    : 'border border-black bg-[#E6B22080] hover:bg-[#E6B220B3]'
+                            }`}
                         >
-                            {/* Icon */}
-                            <img src={SwishIcon} alt="Swish Icon" className="h-[55px] md:h-[65px] lg:h-[75px] xl:h-[108px] object-contain transition-all duration-300 hover:scale-[1.02] active:scale-95 hover:drop-shadow-[0_4px_6px_rgba(0,0,0,0.25)] cursor-pointer" />
+                            <img
+                                src={SwishIcon}
+                                alt="Swish Icon"
+                                className="h-[55px] md:h-[65px] lg:h-[75px] xl:h-[108px] object-contain transition-all duration-300 hover:scale-[1.02] active:scale-95 hover:drop-shadow-[0_4px_6px_rgba(0,0,0,0.25)] cursor-pointer"
+                            />
                         </button>
                     </div>
                 </div>

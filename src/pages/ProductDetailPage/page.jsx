@@ -1,5 +1,5 @@
 import { useParams, useLocation, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ProductDetailHeroSection from "../../components/ProductDetailHeroSection/ProductDetailHeroSection";
 import ProductDetails from "../../components/ProductDetails/ProductDetails";
 import CustomFermentedVegetablesDetails from "../../components/ProductDetails/CustomFermentedVegetablesDetails";
@@ -17,6 +17,16 @@ const ProductDetailPage = () => {
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
     const [isAddedToCart, setIsAddedToCart] = useState(false);
     const [showLeaveModal, setShowLeaveModal] = useState(false);
+    const [pendingAction, setPendingAction] = useState(null); // { type: "route", to: "/..." } | { type: "back" }
+
+    const isDirty = hasUnsavedChanges && !isAddedToCart;
+    const isDirtyRef = useRef(isDirty);
+    const historyGuardPushedRef = useRef(false);
+    const allowBackRef = useRef(false);
+
+    useEffect(() => {
+        isDirtyRef.current = isDirty;
+    }, [isDirty]);
 
     useEffect(() => {
         if (location.state?.product && location.state.product.slug === productTitle) {
@@ -29,6 +39,7 @@ const ProductDetailPage = () => {
         setHasUnsavedChanges(false);
         setIsAddedToCart(false);
         setShowLeaveModal(false);
+        setPendingAction(null);
 
         const fetchProduct = async () => {
             try {
@@ -47,8 +58,75 @@ const ProductDetailPage = () => {
         fetchProduct();
     }, [productTitle, location.state]);
 
+    // Guard browser tab close / reload
+    useEffect(() => {
+        const handleBeforeUnload = (e) => {
+            if (!isDirtyRef.current) return;
+            e.preventDefault();
+            e.returnValue = "";
+        };
+        window.addEventListener("beforeunload", handleBeforeUnload);
+        return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+    }, []);
+
+    // Guard Navbar links, Logo clicks, and any internal <a>/<Link> navigation
+    useEffect(() => {
+        const handleDocumentClick = (e) => {
+            if (!isDirtyRef.current) return;
+            if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+
+            const anchor = e.target.closest("a[href]");
+            if (!anchor) return;
+            if (anchor.target && anchor.target !== "_self") return;
+
+            const hrefAttr = anchor.getAttribute("href");
+            if (!hrefAttr || hrefAttr.startsWith("#") || hrefAttr.startsWith("mailto:") || hrefAttr.startsWith("tel:")) return;
+
+            const targetUrl = new URL(anchor.href, window.location.origin);
+            if (targetUrl.origin !== window.location.origin) return;
+
+            const destination = `${targetUrl.pathname}${targetUrl.search}${targetUrl.hash}`;
+            const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+            if (destination === current) return;
+
+            e.preventDefault();
+            e.stopPropagation();
+            setPendingAction({ type: "route", to: destination });
+            setShowLeaveModal(true);
+        };
+
+        document.addEventListener("click", handleDocumentClick, true);
+        return () => document.removeEventListener("click", handleDocumentClick, true);
+    }, []);
+
+    // Guard Browser Back button
+    useEffect(() => {
+        if (isDirty && !historyGuardPushedRef.current) {
+            window.history.pushState({ unsavedGuard: true }, "", window.location.href);
+            historyGuardPushedRef.current = true;
+        }
+    }, [isDirty]);
+
+    useEffect(() => {
+        const handlePopState = () => {
+            if (allowBackRef.current) {
+                allowBackRef.current = false;
+                return;
+            }
+            if (isDirtyRef.current) {
+                window.history.pushState({ unsavedGuard: true }, "", window.location.href);
+                setPendingAction({ type: "back" });
+                setShowLeaveModal(true);
+            }
+        };
+
+        window.addEventListener("popstate", handlePopState);
+        return () => window.removeEventListener("popstate", handlePopState);
+    }, []);
+
     const handleBackToMenuRequest = () => {
-        if (hasUnsavedChanges && !isAddedToCart) {
+        if (isDirty) {
+            setPendingAction({ type: "route", to: "/productsPage" });
             setShowLeaveModal(true);
             return true;
         }
@@ -58,12 +136,28 @@ const ProductDetailPage = () => {
 
     const handleStay = () => {
         setShowLeaveModal(false);
+        setPendingAction(null);
     };
 
     const handleLeave = () => {
+        const action = pendingAction || { type: "route", to: "/productsPage" };
         setShowLeaveModal(false);
+        setPendingAction(null);
         setHasUnsavedChanges(false);
-        navigate("/productsPage");
+        isDirtyRef.current = false;
+
+        if (action.type === "back") {
+            allowBackRef.current = true;
+            if (historyGuardPushedRef.current) {
+                historyGuardPushedRef.current = false;
+                window.history.go(-2);
+            } else {
+                window.history.back();
+            }
+        } else {
+            historyGuardPushedRef.current = false;
+            navigate(action.to);
+        }
     };
 
     if (loading && !product) {
