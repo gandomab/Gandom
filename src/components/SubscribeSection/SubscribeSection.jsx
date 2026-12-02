@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import CoverSubscribe from "../../assets/Images/8.Subscription/CoverSubscribe.png";
+import CoverSubscribe from "../../assets/Images/8.Subscription/CoverSubscribe.webp";
 import DiscoverMoreButton from "../DiscoverMoreButton/DiscoverMoreButton";
 
 // this component is for the subscribe section on the home page
@@ -21,6 +21,8 @@ const SubscribeSection = () => {
                         <img
                             src={CoverSubscribe}
                             alt="Healthy Gym Meals"
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover"
                         />
                         <div className="absolute inset-y-0 right-0 w-[45%] bg-gradient-to-l from-[#F7F3EB] to-transparent" />

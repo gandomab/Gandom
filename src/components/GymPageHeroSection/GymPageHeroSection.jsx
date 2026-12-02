@@ -1,4 +1,4 @@
-import coverImage from "../../assets/Images/7.Gym/coverhealthygympage.png";
+import coverImage from "../../assets/Images/7.Gym/coverhealthygympage.webp";
 
 // this component is for the Gym hero section on the Gym page
 const GymPageHeroSection = () => {

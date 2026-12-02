@@ -1,5 +1,5 @@
 import React from "react";
-import coverImage from "../../assets/Images/10.Login Page/LoginHeroImg.png";
+import coverImage from "../../assets/Images/10.Login Page/LoginHeroImg.webp";
 const RegisterHeroSection = () => {
     return (
         <section className="w-full flex h-[208px] md:h-[326px] lg:h-[474px]">
@@ -10,7 +10,7 @@ const RegisterHeroSection = () => {
                     <div className="relative w-[75%] h-full">
                         <img
                             src={coverImage}
-                            alt="Login"
+                            alt="Register"
                             className="w-full h-full object-cover"
                         />
                         <div className="absolute inset-y-0 right-0 w-[45%] bg-gradient-to-l from-[#F7F3EB] to-transparent" />

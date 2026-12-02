@@ -1,5 +1,5 @@
 import React from "react";
-import coverImage from "../../assets/Images/9.YourCart/YourCartCover.png";
+import coverImage from "../../assets/Images/9.YourCart/YourCartCover.webp";
 const YourCartHeroSection = () => {
     return (
         <section className="w-full flex h-[208px] md:h-[326px] lg:h-[474px]">

@@ -1,10 +1,10 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../../contexts/CartContext';
-import Cover1 from "../../assets/Images/1.Home Page/Cover1.png";
-import Covermob from "../../assets/Images/1.Home Page/Covermob.png";
-import Covertab from "../../assets/Images/1.Home Page/Covertab.png";
-import logo from "../../assets/Logo Gandom/Logo white.png";
+import Cover1 from "../../assets/Images/1.Home Page/Cover1.webp";
+import Covermob from "../../assets/Images/1.Home Page/Covermob.webp";
+import Covertab from "../../assets/Images/1.Home Page/Covertab.webp";
+import logo from "../../assets/Logo Gandom/Logo white.webp";
 import DiscoverMoreButton from '../../components/DiscoverMoreButton/DiscoverMoreButton';
 
 const PaymentSuccessPage = () => {

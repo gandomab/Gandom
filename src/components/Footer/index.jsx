@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import logowhitegandom from "../../assets/Images/6.Footer/Logowhite.png";
-import background from "../../assets/Images/6.Footer/Slide9.png";
+import logowhitegandom from "../../assets/Images/6.Footer/Logowhite.webp";
+import background from "../../assets/Images/6.Footer/Slide9.webp";
 import { FaSquareInstagram } from "react-icons/fa6";
 import { FaFacebookSquare } from "react-icons/fa";
 import { FaLinkedin } from "react-icons/fa6";

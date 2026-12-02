@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import coverGymHealthy from "../../assets/Images/7.Gym/coverhealthygymhome.png";
+import coverGymHealthy from "../../assets/Images/7.Gym/coverhealthygymhome.webp";
 import DiscoverMoreButton from "../DiscoverMoreButton/DiscoverMoreButton";
 
 // this component is for the gym healthy section on the home page
@@ -21,6 +21,8 @@ const GymHealthy = () => {
                         <img
                             src={coverGymHealthy}
                             alt="Healthy Gym Meals"
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover"
                         />
                         <div className="absolute inset-y-0 left-0 w-[45%] bg-gradient-to-r from-[#F7F3EB] to-transparent" />

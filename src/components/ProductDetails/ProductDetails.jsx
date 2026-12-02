@@ -40,23 +40,24 @@ const ProductDetails = ({ product }) => {
             : [];
 
     // Nutrition information from Django API
+
     const nutrition = product.nutrition;
 
     const formatNutritionValue = (value, unit) => {
-    if (value == null || value === "") return "";
-    const strVal = String(value).trim();
-    if (!unit) return strVal;
+        if (value === null || value === undefined || value === "") return "";
+        const strVal = String(value).trim();
+        if (!strVal || !unit) return strVal;
 
-    const escapedUnit = unit.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const trailingUnitRegex = new RegExp(`\\s*${escapedUnit}$`, "i");
+        const escapedUnit = unit.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const trailingUnitRegex = new RegExp(`\\s*${escapedUnit}$`, "i");
 
-    if (trailingUnitRegex.test(strVal)) {
-        return strVal.replace(trailingUnitRegex, ` ${unit}`);
-    }
+        if (trailingUnitRegex.test(strVal)) {
+            return strVal.replace(trailingUnitRegex, ` ${unit}`);
+        }
 
-    return `${strVal} ${unit}`;
-};
-
+        return `${strVal} ${unit}`;
+    };
+    
     const nutritionItems = nutrition
     ? [
         { name: "Calories", value: nutrition.calories, unit: "kcal", notes: nutrition.calories_notes },
@@ -66,9 +67,13 @@ const ProductDetails = ({ product }) => {
         { name: "Fiber", value: nutrition.fiber, unit: "g", notes: nutrition.fiber_notes },
         { name: "Sugars", value: nutrition.sugars, unit: "g", notes: nutrition.sugars_notes },
         { name: "Sodium", value: nutrition.sodium, unit: "mg", notes: nutrition.sodium_notes },
-    ].filter((item) => item.value != null && item.value !== "")
+    ]
+        .filter((item) => item.value != null && item.value !== "")
+        .map((item) => ({
+            ...item,
+            formattedValue: formatNutritionValue(item.value, item.unit),
+        }))
     : [];
-
     return (
         <section className="w-full flex flex-col items-center mt-2 md:mt-6 xl:mt-12 mb-12 px-8 md:px-12">
             <div className="w-full space-y-6">
@@ -168,8 +173,8 @@ const ProductDetails = ({ product }) => {
                     </span>
 
                     <span className="font-inter text-sm md:text-base">
-                        {item.formattedValue}
-                    </span>
+    {item.formattedValue || formatNutritionValue(item.value, item.unit)}
+</span>
 
                     <span className="font-inter text-sm md:text-base text-gray-600">
                         {item.notes || "—"}

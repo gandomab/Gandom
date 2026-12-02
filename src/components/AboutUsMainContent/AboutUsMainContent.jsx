@@ -1,8 +1,8 @@
 import React from "react";
-import img1 from "../../assets/Images/3.About Us/Sakineh 1.png";
-import img2 from "../../assets/Images/3.About Us/Sakineh 2.png";
-import img3 from "../../assets/Images/3.About Us/Sakineh 3.png";
-import img4 from "../../assets/Images/3.About Us/Sakineh 4.png";
+import img1 from "../../assets/Images/3.About Us/Sakineh 1.webp";
+import img2 from "../../assets/Images/3.About Us/Sakineh 2.webp";
+import img3 from "../../assets/Images/3.About Us/Sakineh 3.webp";
+import img4 from "../../assets/Images/3.About Us/Sakineh 4.webp";
 
 // this component is for the about us main content section on the about us page
 const AboutUsMainContent = () => {
@@ -51,8 +51,14 @@ const AboutUsMainContent = () => {
                             shadow-[0px_4px_4px_0px_#00000040] border-2 border-[#E6E6E6] bg-[#FAFAF5] 
                             transition-transform ${index % 2 !== 0 ? 'md:rotate-[3.82deg]' : 'md:rotate-[-4.7deg]'
                             }`}>
-                            <div className="w-[143px] h-[143px] md:w-[252px] md:h-[252px] xl:w-[445px] xl:h-[445px] flex items-center justify-center">
-                                <img src={section.img} alt="imgs" />
+                            <div className="w-[143px] h-[143px] md:w-[252px] md:h-[252px] xl:w-[445px] xl:h-[445px] flex items-center justify-center overflow-hidden">
+                                <img
+                                    src={section.img}
+                                    alt={section.title}
+                                    loading="lazy"
+                                    decoding="async"
+                                    className="w-full h-full object-cover"
+                                />
                             </div>
                             <h2 className="absolute bottom-0 md:bottom-1 z-10 text-[16px] md:text-[36px] xl:text-[64px] font-santa font-normal text-[#DEA401] leading-[150%] tracking-[-2.3%]">{section.title}</h2>
                         </div>

@@ -1,5 +1,5 @@
 import React from "react";
-import coverImage from "../../assets/Images/4.Events/EventsCover.png";
+import coverImage from "../../assets/Images/4.Events/EventsCover.webp";
 const EventPageHeroSection = () => {
     return (
         <section className="w-full flex h-[208px] md:h-[326px] lg:h-[474px]">

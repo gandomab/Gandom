@@ -1,4 +1,4 @@
-import logo from "../../assets/Logo Gandom/Logo color.png"
+import logo from "../../assets/Logo Gandom/Logo color.webp"
 
 const LogoGandom = () => {
   return (
