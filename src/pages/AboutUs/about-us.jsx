@@ -12,6 +12,7 @@ import africa from "../../assets/Images/3.About Us/Flags/Captura de pantalla 202
 import AboutUsHeroSection from "../../components/AboutUsHeroSection/AboutUsHeroSection";
 import AboutUsMainContent from "../../components/AboutUsMainContent/AboutUsMainContent";
 import { useNavigate } from "react-router-dom";
+import { useLanguage } from "../../contexts/LanguageContext";
 
 const flags = [
     iranFlag,
@@ -28,6 +29,7 @@ const flags = [
 
 const AboutUsPage = () => {
     const navigate = useNavigate();
+    const { translate } = useLanguage();
     const handleClick = () => {
         navigate("/");
         window.scrollTo(0, 0);
@@ -41,7 +43,7 @@ const AboutUsPage = () => {
                 <AboutUsMainContent />
             </section>
             <section className="my-4 md:my-8">
-                <p className="font-inter font-semibold text-[12px] md:text-[16px] xl:text-[24px] leading-[160%] text-center mb-3">Countries through which she traveled learning the secrets of each cuisine.</p>
+                <p className="font-inter font-semibold text-[12px] md:text-[16px] xl:text-[24px] leading-[160%] text-center mb-3">{translate("Countries through which she traveled learning the secrets of each cuisine.")}</p>
                 <div className="flex flex-wrap items-center justify-center gap-2 w-[271px] h-[75px] md:w-[550px] md:h-[32px] xl:w-[752px] xl:h-[45px] mx-auto ">
                     {flags.map((flag, idx) => (
                         <img
@@ -56,7 +58,7 @@ const AboutUsPage = () => {
                     <button
                         onClick={handleClick}
                         className="w-[80px] h-[32px] bg-[#DEA401] flex justify-center items-center text-[#FFFFFF] text-[13px] font-semibold leading-[150%] tracking-[-1.1%] rounded-full">
-                        Home
+                        {translate("Home")}
                     </button>
                 </div>
             </section>

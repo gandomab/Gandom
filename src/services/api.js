@@ -20,7 +20,8 @@ api.interceptors.request.use(
                 config.url.includes("/api/products/") ||
                 config.url.includes("/api/delivery/slots/") ||
                 config.url.includes("/api/accounts/login/") ||
-                config.url.includes("/api/accounts/register/")
+                config.url.includes("/api/accounts/register/") ||
+                config.url.includes("/api/subscriptions/")
             );
 
         if (token && !isPublicEndpoint) {
@@ -153,10 +154,22 @@ export const orderService = {
     }
 };
 
+// Subscription request service
+export const subscriptionService = {
+    create: async (subscriptionData) => {
+        const response = await api.post("/api/subscriptions/", subscriptionData);
+        return response.data;
+    }
+};
+
 // Payment service api
 export const paymentService = {
     createPayment: async (paymentData) => {
         const response = await api.post("/api/payments/create/", paymentData);
+        return response.data;
+    },
+    checkPaymentStatus: async (paymentData) => {
+        const response = await api.post("/api/payments/status/", paymentData);
         return response.data;
     }
 };

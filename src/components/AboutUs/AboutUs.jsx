@@ -2,9 +2,11 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import AboutImg from "../../assets/Images/1.Home Page/_CoverAboutUs1.webp";
 import DiscoverMoreButton from "../DiscoverMoreButton/DiscoverMoreButton";
+import { useLanguage } from "../../contexts/LanguageContext";
 
 const AboutUsSection = () => {
   const navigate = useNavigate();
+  const { translate } = useLanguage();
 
   const handleClick = () => {
     navigate("/about-us");
@@ -31,11 +33,11 @@ const AboutUsSection = () => {
           <div className="space-y-4 text-center">
             <h2 className="font-inter font-bold text-[#E6B220] 
                                     text-[13px] md:text-[24px] lg:text-[40px] leading-[130%] tracking-[-2.3%]">
-              Every dish is made with
+              {translate("Every dish is made with")}
               <br />
-              love, passion, and the
+              {translate("love, passion, and the")}
               <br />
-              warmth of home.
+              {translate("warmth of home.")}
             </h2>
 
             <DiscoverMoreButton onClick={handleClick} title="More About Us" />

@@ -4,6 +4,7 @@ import icon3 from "../../assets/Images/1.Home Page/icons/icon 3.svg";
 import icon4 from "../../assets/Images/1.Home Page/icons/icon 4.svg";
 import icon5 from "../../assets/Images/1.Home Page/icons/icon 5.svg";
 import icon6 from "../../assets/Images/1.Home Page/icons/icon 6.svg";
+import { useLanguage } from "../../contexts/LanguageContext";
 
 const icons = [
     { src: icon1, alt: "icon1", label: "100% Fresh Vegetables" },
@@ -16,6 +17,7 @@ const icons = [
 
 // this component is for the icon section on the home page
 const HomeIconSection = () => {
+    const { translate } = useLanguage();
     return (
 
         <section className="w-full my-6 flex flex-col items-center">
@@ -23,7 +25,7 @@ const HomeIconSection = () => {
                 <p className="text-inter font-black text-[#DEA401] text-[14px] md:text-[25px] xl:text-[55px] text-center 
                             leading-[160%] tracking-[-1%]
                             ">
-                    GANDOM OFFERS HEALTHY TASTY MEALS NATURALLY RICH IN PROTEIN AND FIBRE ROOTED IN TRADITION
+                    {translate("GANDOM OFFERS HEALTHY TASTY MEALS NATURALLY RICH IN PROTEIN AND FIBRE ROOTED IN TRADITION")}
                 </p>
             </div>
 
@@ -40,7 +42,7 @@ const HomeIconSection = () => {
                             w-[66px] h-[26px] md:w-[100px] md:h-[40px] xl:w-[154px] xl:h-[60px]
                             leading-[150%] tracking-[-2.2%] 
                             text-center">
-                            {icon.label}
+                            {translate(icon.label)}
                         </p>
                     </div>
                 ))}
@@ -51,7 +53,7 @@ const HomeIconSection = () => {
                             leading-[160%] tracking-[-2.3%]
                             mt-6 md:mt-8 xl:mt-20
                             text-center">
-                    WHOLESOME FOOD INSPIRED BY AUTHENTIC RECIPES CRAFTED FOR TODAY’S GATHERING AND ENJOYMENT
+                    {translate("WHOLESOME FOOD INSPIRED BY AUTHENTIC RECIPES CRAFTED FOR TODAY’S GATHERING AND ENJOYMENT")}
                 </p>
             </div>
         </section>

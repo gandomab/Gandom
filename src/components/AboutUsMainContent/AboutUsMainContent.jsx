@@ -3,9 +3,11 @@ import img1 from "../../assets/Images/3.About Us/Sakineh 1.webp";
 import img2 from "../../assets/Images/3.About Us/Sakineh 2.webp";
 import img3 from "../../assets/Images/3.About Us/Sakineh 3.webp";
 import img4 from "../../assets/Images/3.About Us/Sakineh 4.webp";
+import { useLanguage } from "../../contexts/LanguageContext";
 
 // this component is for the about us main content section on the about us page
 const AboutUsMainContent = () => {
+    const { translate } = useLanguage();
 
     const sections = [
         {
@@ -35,7 +37,7 @@ const AboutUsMainContent = () => {
             <div className="relative px-4 md:px-11 lg:px-20 xl:px-32">
                 <div className="w-[269px] h-[48px] md:w-[470px] md:h-[102px] xl:w-[977px] xl:h-[64px] mx-auto">
                     <h2 className="text-[15px] md:text-[25px] xl:text-[40px] font-bold text-[#DEA401] text-center leading-[160%] mb-12 md:mb-6 ">
-                        A journey of passion, family, and wholesome food.
+                        {translate("A journey of passion, family, and wholesome food.")}
                     </h2>
                 </div>
 
@@ -54,18 +56,18 @@ const AboutUsMainContent = () => {
                             <div className="w-[143px] h-[143px] md:w-[252px] md:h-[252px] xl:w-[445px] xl:h-[445px] flex items-center justify-center overflow-hidden">
                                 <img
                                     src={section.img}
-                                    alt={section.title}
+                                    alt={translate(section.title)}
                                     loading="lazy"
                                     decoding="async"
                                     className="w-full h-full object-cover"
                                 />
                             </div>
-                            <h2 className="absolute bottom-0 md:bottom-1 z-10 text-[16px] md:text-[36px] xl:text-[64px] font-santa font-normal text-[#DEA401] leading-[150%] tracking-[-2.3%]">{section.title}</h2>
+                            <h2 className="absolute bottom-0 md:bottom-1 z-10 text-[16px] md:text-[36px] xl:text-[64px] font-santa font-normal text-[#DEA401] leading-[150%] tracking-[-2.3%]">{translate(section.title)}</h2>
                         </div>
 
                         {/* The Text Content */}
                         <div className="flex-1 w-[179px] h-auto md:w-[364px] xl:w-[492px] xl:h-[374px] relative md:-top-4 xl:-top-16">
-                            <div className="font-inter font-semibold text-[12px] md:text-[16px] xl:text-[24px] leading-[130%] md:leading-[150%] xl:leading-[175%]">{section.text}</div>
+                            <div className="font-inter font-semibold text-[12px] md:text-[16px] xl:text-[24px] leading-[130%] md:leading-[150%] xl:leading-[175%]">{translate(section.text)}</div>
                         </div>
                     </div>
                 ))}

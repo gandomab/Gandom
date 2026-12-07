@@ -1,5 +1,5 @@
-import { useParams, useLocation, useNavigate } from "react-router-dom";
-import { useEffect, useRef, useState } from "react";
+import { useParams, useLocation, useNavigate, useBlocker } from "react-router-dom";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import ProductDetailHeroSection from "../../components/ProductDetailHeroSection/ProductDetailHeroSection";
 import ProductDetails from "../../components/ProductDetails/ProductDetails";
 import CustomFermentedVegetablesDetails from "../../components/ProductDetails/CustomFermentedVegetablesDetails";
@@ -16,13 +16,18 @@ const ProductDetailPage = () => {
 
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
     const [isAddedToCart, setIsAddedToCart] = useState(false);
-    const [showLeaveModal, setShowLeaveModal] = useState(false);
-    const [pendingAction, setPendingAction] = useState(null); // { type: "route", to: "/..." } | { type: "back" }
+
+    useLayoutEffect(() => {
+        if (product?.name && (!product.slug || product.slug === productTitle)) {
+            document.title = `${product.name} — Gandom`;
+        }
+    }, [product, productTitle]);
 
     const isDirty = hasUnsavedChanges && !isAddedToCart;
     const isDirtyRef = useRef(isDirty);
-    const historyGuardPushedRef = useRef(false);
-    const allowBackRef = useRef(false);
+    const blocker = useBlocker(({ currentLocation, nextLocation }) =>
+        isDirty && currentLocation.pathname !== nextLocation.pathname
+    );
 
     useEffect(() => {
         isDirtyRef.current = isDirty;
@@ -38,8 +43,6 @@ const ProductDetailPage = () => {
 
         setHasUnsavedChanges(false);
         setIsAddedToCart(false);
-        setShowLeaveModal(false);
-        setPendingAction(null);
 
         const fetchProduct = async () => {
             try {
@@ -69,95 +72,19 @@ const ProductDetailPage = () => {
         return () => window.removeEventListener("beforeunload", handleBeforeUnload);
     }, []);
 
-    // Guard Navbar links, Logo clicks, and any internal <a>/<Link> navigation
-    useEffect(() => {
-        const handleDocumentClick = (e) => {
-            if (!isDirtyRef.current) return;
-            if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-
-            const anchor = e.target.closest("a[href]");
-            if (!anchor) return;
-            if (anchor.target && anchor.target !== "_self") return;
-
-            const hrefAttr = anchor.getAttribute("href");
-            if (!hrefAttr || hrefAttr.startsWith("#") || hrefAttr.startsWith("mailto:") || hrefAttr.startsWith("tel:")) return;
-
-            const targetUrl = new URL(anchor.href, window.location.origin);
-            if (targetUrl.origin !== window.location.origin) return;
-
-            const destination = `${targetUrl.pathname}${targetUrl.search}${targetUrl.hash}`;
-            const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-            if (destination === current) return;
-
-            e.preventDefault();
-            e.stopPropagation();
-            setPendingAction({ type: "route", to: destination });
-            setShowLeaveModal(true);
-        };
-
-        document.addEventListener("click", handleDocumentClick, true);
-        return () => document.removeEventListener("click", handleDocumentClick, true);
-    }, []);
-
-    // Guard Browser Back button
-    useEffect(() => {
-        if (isDirty && !historyGuardPushedRef.current) {
-            window.history.pushState({ unsavedGuard: true }, "", window.location.href);
-            historyGuardPushedRef.current = true;
-        }
-    }, [isDirty]);
-
-    useEffect(() => {
-        const handlePopState = () => {
-            if (allowBackRef.current) {
-                allowBackRef.current = false;
-                return;
-            }
-            if (isDirtyRef.current) {
-                window.history.pushState({ unsavedGuard: true }, "", window.location.href);
-                setPendingAction({ type: "back" });
-                setShowLeaveModal(true);
-            }
-        };
-
-        window.addEventListener("popstate", handlePopState);
-        return () => window.removeEventListener("popstate", handlePopState);
-    }, []);
-
     const handleBackToMenuRequest = () => {
-        if (isDirty) {
-            setPendingAction({ type: "route", to: "/productsPage" });
-            setShowLeaveModal(true);
-            return true;
-        }
         navigate("/productsPage");
-        return false;
+        return true;
     };
 
     const handleStay = () => {
-        setShowLeaveModal(false);
-        setPendingAction(null);
+        blocker.reset();
     };
 
     const handleLeave = () => {
-        const action = pendingAction || { type: "route", to: "/productsPage" };
-        setShowLeaveModal(false);
-        setPendingAction(null);
         setHasUnsavedChanges(false);
         isDirtyRef.current = false;
-
-        if (action.type === "back") {
-            allowBackRef.current = true;
-            if (historyGuardPushedRef.current) {
-                historyGuardPushedRef.current = false;
-                window.history.go(-2);
-            } else {
-                window.history.back();
-            }
-        } else {
-            historyGuardPushedRef.current = false;
-            navigate(action.to);
-        }
+        blocker.proceed();
     };
 
     if (loading && !product) {
@@ -181,7 +108,7 @@ const ProductDetailPage = () => {
 
     return (
         <main className="w-full">
-            {showLeaveModal && (
+            {blocker.state === "blocked" && (
                 <div
                     role="dialog"
                     aria-modal="true"
@@ -230,7 +157,7 @@ const ProductDetailPage = () => {
             </div>
             <div className="max-w-[1440px] mx-auto">
                 <ProductDetails product={product} />
-                {product?.id === 403 && (
+                {product?.slug === "fermented-vegetables" && (
                     <CustomFermentedVegetablesDetails
                         productdish={product}
                         onOptionModified={() => {

@@ -1,10 +1,10 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 const PageTitleUpdater = () => {
   const { pathname } = useLocation();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const titles = {
       "/": "Gandom — Organic Homemade Dishes in Stockholm",
       "/productsPage": "Dishes — Gandom",
@@ -13,7 +13,7 @@ const PageTitleUpdater = () => {
       "/events": "Events & Catering — Gandom",
       "/subscription": "Subscription — Gandom",
       "/pay": "Checkout & Payment — Gandom",
-      "/payment-success": "Order Confirmed — Gandom",
+      "/payment-success": "Payment Status — Gandom",
       "/your-cart": "Your Cart — Gandom",
       "/login": "Login — Gandom",
       "/register": "Register — Gandom",
@@ -25,7 +25,11 @@ const PageTitleUpdater = () => {
 
     if (pathname.startsWith("/productdetail/")) {
       const slug = decodeURIComponent(pathname.replace("/productdetail/", ""));
-      document.title = `${slug} — Gandom`;
+      const readableName = slug
+        .split("-")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
+      document.title = `${readableName} — Gandom`;
     } else {
       document.title = titles[pathname] || "Page Not Found — Gandom";
     }

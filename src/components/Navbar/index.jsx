@@ -28,26 +28,6 @@ const Navbar = () => {
     { label: t.subscription, href: "/subscription" },
   ];
 
-  const handleGuardedNavigate = (e, targetPath) => {
-    if (!targetPath || targetPath === location.pathname) return;
-
-    const event = new CustomEvent("gandom:unsaved-navigate", {
-      detail: { to: targetPath },
-      cancelable: true,
-    });
-    const allowed = window.dispatchEvent(event);
-
-    if (!allowed) {
-      e?.preventDefault?.();
-      e?.stopPropagation?.();
-      return;
-    }
-
-    if (!e) {
-      navigate(targetPath);
-    }
-  };
-
   const linkClasses = (href, isActive) => {
     const isCustomActive = href === "/productsPage" && location.pathname.startsWith("/productdetail/");
     const finalIsActive = isActive || isCustomActive;
@@ -66,7 +46,7 @@ const Navbar = () => {
   const LanguageSwitch = () => (
     <div
       className="flex items-center gap-1 border border-primary rounded-full px-2 py-0.5 text-[13px] font-inter font-semibold select-none"
-      aria-label="Language switch"
+      aria-label={t.languageSwitch}
     >
       <button
         type="button"
@@ -99,7 +79,6 @@ const Navbar = () => {
           <NavLink
             key={link.href}
             to={link.href}
-            onClick={(e) => handleGuardedNavigate(e, link.href)}
             className={({ isActive }) => linkClasses(link.href, isActive)}
           >
             {link.label}
@@ -110,15 +89,7 @@ const Navbar = () => {
 
         <button
           type="button"
-          onClick={() => {
-            const event = new CustomEvent("gandom:unsaved-navigate", {
-              detail: { to: "/your-cart" },
-              cancelable: true,
-            });
-            if (window.dispatchEvent(event)) {
-              navigate("/your-cart");
-            }
-          }}
+          onClick={() => navigate("/your-cart")}
           className={`relative p-2 rounded hover:text-primary ${location.pathname === '/your-cart' || location.pathname === '/pay' ? 'text-[#E6B220]' : 'text-black'}`}
         >
           <TiShoppingCart className="w-[27px] h-[24px]" />
@@ -134,21 +105,10 @@ const Navbar = () => {
             if (user) {
               setAccountMenuOpen(!isAccountMenuOpen);
             } else {
-              const event = new CustomEvent("gandom:unsaved-navigate", {
-                detail: { to: "/login" },
-                cancelable: true,
-              });
-
-              if (window.dispatchEvent(event)) {
-                navigate("/login");
-              }
+              navigate("/login");
             }
           }}
-          className={`relative p-2 rounded hover:text-primary ${
-            location.pathname === '/login' || location.pathname === '/register'
-              ? 'text-[#E6B220]'
-              : 'text-black'
-          }`}
+          className={`relative p-2 rounded hover:text-primary ${location.pathname === '/login' || location.pathname === '/register' ? 'text-[#E6B220]' : 'text-black'}`}
         >
           <IoPerson className="w-[19px] h-[24px]" />
         </button>
@@ -182,14 +142,8 @@ const Navbar = () => {
         <button
           type="button"
           onClick={() => {
-            const event = new CustomEvent("gandom:unsaved-navigate", {
-              detail: { to: "/your-cart" },
-              cancelable: true,
-            });
-            if (window.dispatchEvent(event)) {
-              navigate("/your-cart");
-              setMobileMenuOpen(false);
-            }
+            navigate("/your-cart");
+            setMobileMenuOpen(false);
           }}
           className={`relative p-2 rounded hover:text-primary ${location.pathname === '/your-cart' || location.pathname === '/pay' ? 'text-[#E6B220]' : 'text-black'}`}
         >
@@ -201,31 +155,20 @@ const Navbar = () => {
           )}
         </button>
         <button
-  type="button"
-  onClick={() => {
-    if (user) {
-      setAccountMenuOpen(!isAccountMenuOpen);
-      setMobileMenuOpen(false);
-    } else {
-      const event = new CustomEvent("gandom:unsaved-navigate", {
-        detail: { to: "/login" },
-        cancelable: true,
-      });
-
-      if (window.dispatchEvent(event)) {
-        navigate("/login");
-        setMobileMenuOpen(false);
-      }
-    }
-  }}
-  className={`relative p-2 rounded hover:text-primary ${
-    location.pathname === '/login' || location.pathname === '/register'
-      ? 'text-[#E6B220]'
-      : 'text-black'
-  }`}
->
-  <IoPerson className="w-[18px] h-[16px] md:w-[28px] md:h-[24px] lg:w-[24px] lg:h-[20px]" />
-</button>
+          type="button"
+          onClick={() => {
+            if (user) {
+              setAccountMenuOpen(!isAccountMenuOpen);
+              setMobileMenuOpen(false);
+            } else {
+              navigate("/login");
+              setMobileMenuOpen(false);
+            }
+          }}
+          className={`relative p-2 rounded hover:text-primary ${location.pathname === '/login' || location.pathname === '/register' ? 'text-[#E6B220]' : 'text-black'}`}
+        >
+          <IoPerson className="w-[18px] h-[16px] md:w-[28px] md:h-[24px] lg:w-[24px] lg:h-[20px]" />
+        </button>
         <button
           type="button"
           className={`p-2 rounded hover:text-primary ${isMobileMenuOpen ? 'text-primary' : 'text-black'}`}
@@ -271,18 +214,7 @@ const Navbar = () => {
             <NavLink
               key={link.href}
               to={link.href}
-              onClick={(e) => {
-                const event = new CustomEvent("gandom:unsaved-navigate", {
-                  detail: { to: link.href },
-                  cancelable: true,
-                });
-                if (!window.dispatchEvent(event)) {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  return;
-                }
-                setMobileMenuOpen(false);
-              }}
+              onClick={() => setMobileMenuOpen(false)}
               className={({ isActive }) => mobileLinkClasses(link.href, isActive)}
             >
               {link.label}

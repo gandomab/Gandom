@@ -52,7 +52,8 @@ const PrivacyPage = () => {
           <p>
             We only share necessary data with trusted service providers required to operate our
             service, such as payment processors (Stripe) and delivery partners. Accounting records
-            are retained as required by Swedish law (Bokföringslagen).
+            are retained as required by Swedish law (Bokföringslagen). The site does not use
+            Google Translate or send page content to a third-party translation service.
           </p>
         </div>
 
@@ -72,7 +73,8 @@ const PrivacyPage = () => {
         <div>
           <h2 className="font-bold text-[18px] md:text-[22px] mb-2">6. Cookies</h2>
           <p>
-            For details on how we use cookies and local storage, see our{" "}
+            Your English or Swedish language selection is saved in browser local storage so it
+            persists between visits. For details on cookies and local storage, see our{" "}
             <Link to="/cookies" className="text-[#426B1F] underline">
               Cookie Policy
             </Link>

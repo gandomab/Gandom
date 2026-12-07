@@ -2,10 +2,12 @@
 import { useNavigate } from 'react-router-dom';
 import GandomLogo from "../../assets/Images/1.Home Page/Gandom Logo.png";
 import FoodoraLogo from "../../assets/Images/1.Home Page/Foodora Logo.png";
+import { useLanguage } from "../../contexts/LanguageContext";
 
 // Delivery section on the home page
 const Delivery = () => {
   const navigate = useNavigate();
+  const { translate } = useLanguage();
 
   const handleGandomClick = () => {
     navigate('/productsPage');
@@ -47,7 +49,7 @@ const Delivery = () => {
         leading-[150%] tracking-[-0.023em]
         text-[#E6B220] mb-4 text-center whitespace-nowrap align-middle
       ">
-        Order it Here
+        {translate("Order it Here")}
       </h1>
 
       {/* Paragraph */}
@@ -63,7 +65,7 @@ const Delivery = () => {
           leading-[150%] tracking-[-0.022em]
           text-[#426B1F] text-center
         ">
-          You can place your order through one of the channels below.
+          {translate("You can place your order through one of the channels below.")}
         </p>
       </div>
 
@@ -75,7 +77,7 @@ const Delivery = () => {
           type="button"
           onClick={handleGandomClick}
           className={cardClass}
-          aria-label="Order through Gandom"
+          aria-label={translate("Order through Gandom")}
         >
           <img
             src={GandomLogo}
@@ -84,7 +86,7 @@ const Delivery = () => {
           />
 
           <p className={descriptionClass}>
-            Place your Gandom order for 5+ dishes or catering starting at 10 dishes.
+            {translate("Place your Gandom order for 5+ dishes or catering starting at 10 dishes.")}
           </p>
         </button>
 
@@ -93,7 +95,7 @@ const Delivery = () => {
           type="button"
           onClick={handleFoodoraClick}
           className={cardClass}
-          aria-label="Order through Foodora"
+          aria-label={translate("Order through Foodora")}
         >
           <img
             src={FoodoraLogo}
@@ -102,7 +104,7 @@ const Delivery = () => {
           />
 
           <p className={descriptionClass}>
-            For single orders (under 5 items), please order via Foodora.
+            {translate("For single orders (under 5 items), please order via Foodora.")}
           </p>
         </button>
 

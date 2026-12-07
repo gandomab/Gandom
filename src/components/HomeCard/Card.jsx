@@ -7,7 +7,7 @@ import { useLanguage } from "../../contexts/LanguageContext";
 const Cards = () => {
     const scrollRef = useRef(null);
     const [activeIndex, setActiveIndex] = useState(0);
-    const { lang } = useLanguage();
+    const { lang, t } = useLanguage();
 
     const visibleReviews = useMemo(() => {
         const seenTexts = new Set();
@@ -95,7 +95,7 @@ const Cards = () => {
                 leading-[150%] tracking-[-0.023em]
                 text-[#E6B220] mb-4 text-center whitespace-nowrap align-middle
             ">
-                What our Customers say
+                {t.customerReviews}
             </h1>
 
             {/* this is the scrollable container for the cards */}

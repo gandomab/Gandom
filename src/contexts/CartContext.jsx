@@ -1,4 +1,7 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+
+const FREE_DELIVERY_THRESHOLD = 500;
+const STANDARD_DELIVERY_FEE = 50;
 
 const CartContext = createContext();
 
@@ -11,7 +14,8 @@ export const CartProvider = ({ children }) => {
         // Helper check for customization support
         const checkCustomizable = (item) => {
             if (item.option_groups && Array.isArray(item.option_groups) && item.option_groups.length > 0) return true;
-            if (item.id === 403) return true;
+            if (item.slug === "fermented-vegetables") return true;
+            if (Array.isArray(item.selectedCustomizations)) return true;
             return false;
         };
 
@@ -48,8 +52,6 @@ export const CartProvider = ({ children }) => {
         return normalized;
     });
 
-    const [deliveryFee, setDeliveryFee] = useState(50.00);
-
     const [scheduledDelivery, setScheduledDelivery] = useState(() => {
         const savedSchedule = localStorage.getItem('localSchedule');
         return savedSchedule ? JSON.parse(savedSchedule) : null;
@@ -59,14 +61,14 @@ export const CartProvider = ({ children }) => {
         return localStorage.getItem('createdOrderId') || null;
     });
 
-    const setCreatedOrderId = (id) => {
+    const setCreatedOrderId = useCallback((id) => {
         setCreatedOrderIdState(id);
         if (id) {
             localStorage.setItem('createdOrderId', id);
         } else {
             localStorage.removeItem('createdOrderId');
         }
-    };
+    }, []);
 
     useEffect(() => {
         localStorage.setItem('localCart', JSON.stringify(cart));
@@ -84,7 +86,7 @@ export const CartProvider = ({ children }) => {
         if (product.option_groups && Array.isArray(product.option_groups) && product.option_groups.length > 0) {
             return true;
         }
-        if (product.id === 403) {
+        if (product.slug === "fermented-vegetables" || Array.isArray(product.selectedCustomizations)) {
             return true;
         }
         return false;
@@ -162,25 +164,20 @@ export const CartProvider = ({ children }) => {
     // Logic to calculate sub total
     const totalCost = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
 
-    // Delivery fee logic
-    useEffect(() => {
-        if (cart.length === 0) {
-            setDeliveryFee(0.00);
-        } else {
-            setDeliveryFee(50.00);
-        }
-    }, [cart.length]);
+    const deliveryFee = cart.length === 0 || totalCost > FREE_DELIVERY_THRESHOLD
+        ? 0
+        : STANDARD_DELIVERY_FEE;
 
     // this function is used to clear the cart
-    const clearCart = () => {
+    const clearCart = useCallback(() => {
         setCart([]);
         setCreatedOrderId(null);
         localStorage.removeItem('createdOrderDetails');
         localStorage.removeItem('createdOrderCheckoutToken');
-    };
+    }, [setCreatedOrderId]);
 
     return (
-        <CartContext.Provider value={{ cart, addToCart, updateQuantity, removeFromCart, clearCart, totalCost, deliveryFee, scheduledDelivery, setScheduledDelivery, createdOrderId, setCreatedOrderId }}>
+        <CartContext.Provider value={{ cart, addToCart, updateQuantity, removeFromCart, clearCart, totalCost, deliveryFee, freeDeliveryThreshold: FREE_DELIVERY_THRESHOLD, scheduledDelivery, setScheduledDelivery, createdOrderId, setCreatedOrderId }}>
             {children}
         </CartContext.Provider>
     );

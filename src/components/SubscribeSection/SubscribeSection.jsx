@@ -1,10 +1,12 @@
 import { useNavigate } from "react-router-dom";
 import CoverSubscribe from "../../assets/Images/8.Subscription/CoverSubscribe.webp";
 import DiscoverMoreButton from "../DiscoverMoreButton/DiscoverMoreButton";
+import { useLanguage } from "../../contexts/LanguageContext";
 
 // this component is for the subscribe section on the home page
 const SubscribeSection = () => {
     const navigate = useNavigate();
+    const { translate } = useLanguage();
 
     const handleClick = () => {
         navigate("/subscription");
@@ -35,7 +37,7 @@ const SubscribeSection = () => {
 
                         <h2 className="font-inter font-bold text-[#E6B220] 
                                     text-[13px] md:text-[24px] lg:text-[40px] leading-[130%] tracking-[-2.3%]">
-                            Eat Better Every Week
+                            {translate("Eat Better Every Week")}
                         </h2>
 
                         <DiscoverMoreButton title="Subscribe" onClick={handleClick} />

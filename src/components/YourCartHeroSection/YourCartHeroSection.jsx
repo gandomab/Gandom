@@ -1,6 +1,8 @@
 import React from "react";
 import coverImage from "../../assets/Images/9.YourCart/YourCartCover.webp";
+import { useLanguage } from "../../contexts/LanguageContext";
 const YourCartHeroSection = () => {
+    const { translate } = useLanguage();
     return (
         <section className="w-full flex h-[208px] md:h-[326px] lg:h-[474px]">
             <div className="relative w-full overflow-hidden">
@@ -23,13 +25,13 @@ const YourCartHeroSection = () => {
                         <span className="block font-inter font-bold text-[#DEA401] leading-[120%] tracking-[-2.2%] 
                                     w-[122px] h-[38px] md:w-[211px] md:h-[67px] xl:w-[335px] xl:h-[106px]
                                     text-[40px] md:text-[50px] lg:text-[60px] xl:text-[88px] mt-2 md:mt-6 lg:mt-8 xl:mt-8">
-                            Your
+                            {translate("Your")}
                         </span>
                         <span className="block font-santa font-normal text-[#FFC943] leading-[132%] tracking-[-2%] 
                                     text-[40px] md:text-[50px] lg:text-[60px] xl:text-[94px]
                                     w-[67px] h-[42px] md:w-[212px] md:h-[78px] xl:w-[338px] xl:h-[124px]
                                    -mt-2 md:-mt-6 lg:-mt-8 xl:-mt-8 ml-12 md:ml-16 lg:ml-24 xl:ml-30 rotate-[3.62deg]">
-                            Cart
+                            {translate("Cart")}
                         </span>
                     </h1>
                 </div>

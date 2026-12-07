@@ -188,7 +188,7 @@ const AddressPage = () => {
 
         try {
             const addressObj = {
-                house_name: formData.addressLine2 || "",
+                house_name: formData.addressLine2.trim(),
                 street_address: formData.addressLine1 || "",
                 town: formData.town || "",
                 province: formData.province ? (formData.province.charAt(0).toUpperCase() + formData.province.slice(1)) : "Stockholm",

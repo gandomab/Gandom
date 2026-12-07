@@ -2,9 +2,11 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import CoverImg from "../../assets/Images/4.Events/CoversCatering.webp";
 import DiscoverMoreButton from "../DiscoverMoreButton/DiscoverMoreButton";
+import { useLanguage } from "../../contexts/LanguageContext";
 
 const EventsSection = () => {
   const navigate = useNavigate();
+  const { translate } = useLanguage();
 
   const handleClick = () => {
     navigate("/events");
@@ -31,8 +33,8 @@ const EventsSection = () => {
           <div className="space-y-4 text-center">
             <h2 className="font-inter font-bold text-[#DE7202]  
                           text-[13px] md:text-[24px] lg:text-[40px] leading-[130%] tracking-[-2.3%]">
-              Healthy catering for<br />
-              every occasion
+              {translate("Healthy catering for")}<br />
+              {translate("every occasion")}
             </h2>
             <DiscoverMoreButton onClick={handleClick} title="Discover More" />
           </div>

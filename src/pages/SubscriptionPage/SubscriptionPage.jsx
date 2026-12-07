@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { subscriptionService } from "../../services/api";
+import { useLanguage } from "../../contexts/LanguageContext";
 
 const PLANS = [
   {
@@ -56,6 +58,7 @@ const INITIAL_FORM_STATE = {
 };
 
 const SubscriptionPage = () => {
+  const { translate } = useLanguage();
   const [formData, setFormData] = useState(INITIAL_FORM_STATE);
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -85,12 +88,6 @@ const SubscriptionPage = () => {
       setError("Please fill in your name, email, and phone number.");
       return;
     }
-
-
-    // When your backend endpoint or form service is ready, you can send a POST request here
-    // Example: await api.post("/subscriptions/", formData);
-    setSubmitted(true);
-
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(trimmedEmail)) {
       setError("Please enter a valid email address.");
@@ -108,9 +105,7 @@ const SubscriptionPage = () => {
         preferred_plan: formData.preferredPlan,
       };
 
-      // Wire your backend service here when ready, e.g.:
-      // await subscriptionService.create(payload);
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      await subscriptionService.create(payload);
 
       setFormData({
         ...formData,
@@ -121,7 +116,8 @@ const SubscriptionPage = () => {
       setSubmitted(true);
     } catch (err) {
       console.error("Failed to submit subscription request:", err);
-      setError("Could not submit your request right now. Please try again.");
+      const serverMessage = err.response?.data?.detail || err.response?.data?.message;
+      setError(serverMessage || "Could not submit your request right now. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -138,17 +134,17 @@ const SubscriptionPage = () => {
       {/* 1. Heading */}
       <section className="text-center space-y-3">
         <h1 className="text-3xl md:text-5xl font-bold leading-tight">
-          Eat Better Every Week
+          {translate("Eat Better Every Week")}
         </h1>
         <p className="text-sm md:text-lg text-gray-600 max-w-2xl mx-auto">
-          Simple weekly meal plans with a fixed delivery day and the freedom to pause or cancel anytime.
+          {translate("Simple weekly meal plans with a fixed delivery day and the freedom to pause or cancel anytime.")}
         </p>
       </section>
 
       {/* 2. How It Works (3 Steps) */}
       <section className="space-y-6">
         <h2 className="text-2xl md:text-3xl font-bold text-center">
-          How It Works
+          {translate("How It Works")}
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {STEPS.map((item) => (
@@ -159,8 +155,8 @@ const SubscriptionPage = () => {
               <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#E6B220] text-white font-bold text-sm">
                 {item.step}
               </span>
-              <h3 className="text-lg font-bold">{item.title}</h3>
-              <p className="text-sm text-gray-600 leading-relaxed">{item.text}</p>
+              <h3 className="text-lg font-bold">{translate(item.title)}</h3>
+              <p className="text-sm text-gray-600 leading-relaxed">{translate(item.text)}</p>
             </div>
           ))}
         </div>
@@ -169,9 +165,9 @@ const SubscriptionPage = () => {
       {/* 3. Plan Options */}
       <section className="space-y-6">
         <div className="text-center space-y-1">
-          <h2 className="text-2xl md:text-3xl font-bold">Plan Options</h2>
+          <h2 className="text-2xl md:text-3xl font-bold">{translate("Plan Options")}</h2>
           <p className="text-sm text-gray-600">
-            Fixed delivery day • Pause or cancel anytime • Prices to be confirmed
+            {translate("Fixed delivery day • Pause or cancel anytime • Prices to be confirmed")}
           </p>
         </div>
 
@@ -197,15 +193,15 @@ const SubscriptionPage = () => {
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xl font-bold">{plan.name}</h3>
+                  <h3 className="text-xl font-bold">{translate(plan.name)}</h3>
                   <span className="text-xs font-semibold px-3 py-1 rounded-full bg-gray-100 text-gray-700">
-                    {plan.priceNote}
+                    {translate(plan.priceNote)}
                   </span>
                 </div>
-                <p className="text-sm text-gray-600">{plan.description}</p>
+                <p className="text-sm text-gray-600">{translate(plan.description)}</p>
                 <ul className="text-sm text-gray-700 space-y-1 pt-1">
-                  <li>• Fixed weekly delivery day</li>
-                  <li>• Pause or cancel anytime</li>
+                  <li>{translate("• Fixed weekly delivery day")}</li>
+                  <li>{translate("• Pause or cancel anytime")}</li>
                 </ul>
               </div>
             );
@@ -215,15 +211,15 @@ const SubscriptionPage = () => {
 
       {/* 4. Short FAQ */}
       <section className="space-y-6">
-        <h2 className="text-2xl md:text-3xl font-bold text-center">FAQ</h2>
+        <h2 className="text-2xl md:text-3xl font-bold text-center">{translate("FAQ")}</h2>
         <div className="space-y-4 max-w-3xl mx-auto">
           {FAQS.map((faq) => (
             <div
               key={faq.q}
               className="border border-gray-200 rounded-xl p-5 bg-white space-y-1.5"
             >
-              <h3 className="font-bold text-base">{faq.q}</h3>
-              <p className="text-sm text-gray-600 leading-relaxed">{faq.a}</p>
+              <h3 className="font-bold text-base">{translate(faq.q)}</h3>
+              <p className="text-sm text-gray-600 leading-relaxed">{translate(faq.a)}</p>
             </div>
           ))}
         </div>
@@ -235,18 +231,18 @@ const SubscriptionPage = () => {
         className="max-w-xl mx-auto border border-gray-200 rounded-2xl p-6 md:p-8 bg-white shadow-sm space-y-5"
       >
         <div className="space-y-1">
-          <h2 className="text-2xl font-bold">Join the Weekly Subscription</h2>
+          <h2 className="text-2xl font-bold">{translate("Join the Weekly Subscription")}</h2>
           <p className="text-sm text-gray-600">
-            Submit your details and we will contact you to confirm your plan and delivery day.
+            {translate("Submit your details and we will contact you to confirm your plan and delivery day.")}
           </p>
         </div>
 
         {submitted ? (
           <div className="rounded-xl bg-green-50 border border-green-200 p-4 text-sm text-green-800 space-y-3">
             <div className="space-y-1">
-              <p className="font-bold">Thank you for signing up!</p>
+              <p className="font-bold">{translate("Thank you for signing up!")}</p>
               <p>
-                We received your request for <strong>{formData.preferredPlan}</strong> and will contact you soon.
+                {translate("We received your request for")} <strong>{translate(formData.preferredPlan)}</strong> {translate("and will contact you soon.")}
               </p>
             </div>
             <button
@@ -254,14 +250,14 @@ const SubscriptionPage = () => {
               onClick={handleReset}
               className="text-xs font-semibold underline text-green-900 hover:opacity-80 cursor-pointer"
             >
-              Submit another request
+              {translate("Submit another request")}
             </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div>
               <label htmlFor="sub-name" className="block text-sm font-semibold mb-1">
-                Name
+                {translate("Name")}
               </label>
               <input
                 id="sub-name"
@@ -269,14 +265,14 @@ const SubscriptionPage = () => {
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
-                placeholder="Your full name"
+                placeholder={translate("Your full name")}
                 className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:border-[#E6B220]"
               />
             </div>
 
             <div>
               <label htmlFor="sub-email" className="block text-sm font-semibold mb-1">
-                Email
+                {translate("Email")}
               </label>
               <input
                 id="sub-email"
@@ -291,7 +287,7 @@ const SubscriptionPage = () => {
 
             <div>
               <label htmlFor="sub-phone" className="block text-sm font-semibold mb-1">
-                Phone
+                {translate("Phone")}
               </label>
               <input
                 id="sub-phone"
@@ -306,7 +302,7 @@ const SubscriptionPage = () => {
 
             <div>
               <label htmlFor="sub-plan" className="block text-sm font-semibold mb-1">
-                Preferred Plan
+                {translate("Preferred Plan")}
               </label>
               <select
                 id="sub-plan"
@@ -315,14 +311,14 @@ const SubscriptionPage = () => {
                 onChange={handleChange}
                 className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:border-[#E6B220] bg-white"
               >
-                <option value="5 Meals / Week">5 Meals / Week (Price to be confirmed)</option>
-                <option value="10 Meals / Week">10 Meals / Week (Price to be confirmed)</option>
+                <option value="5 Meals / Week">{translate("5 Meals / Week (Price to be confirmed)")}</option>
+                <option value="10 Meals / Week">{translate("10 Meals / Week (Price to be confirmed)")}</option>
               </select>
             </div>
 
             {error && (
               <p role="alert" className="text-sm text-red-600">
-                {error}
+                {translate(error)}
               </p>
             )}
 
@@ -331,7 +327,7 @@ const SubscriptionPage = () => {
               disabled={isSubmitting}
               className="w-full py-3 rounded-[20px] bg-[#E6B220] text-white font-bold text-sm md:text-base hover:opacity-95 transition-opacity cursor-pointer disabled:opacity-60"
             >
-              {isSubmitting ? "Submitting..." : "Request Subscription"}
+              {translate(isSubmitting ? "Submitting..." : "Request Subscription")}
             </button>
           </form>
         )}

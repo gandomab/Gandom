@@ -6,6 +6,19 @@ import StripeCheckoutForm from './StripeCheckoutForm';
 import { useCart } from '../../contexts/CartContext';
 import { paymentService } from '../../services/api';
 
+const getPaymentErrorMessage = (responseData) => {
+    const candidates = [
+        responseData?.error,
+        responseData?.error?.user_message,
+        responseData?.message,
+        responseData?.detail,
+    ];
+
+    return candidates.find(
+        (message) => typeof message === 'string' && message.trim()
+    )?.trim() || "Failed to initialize payment. Please try again.";
+};
+
 const StripeWrapper = ({ selectedMethod }) => {
     const navigate = useNavigate();
     const { createdOrderId } = useCart();
@@ -61,12 +74,7 @@ const StripeWrapper = ({ selectedMethod }) => {
             } catch (err) {
                 if (!isCancelled) {
                     console.error("Failed to initialize payment details:", err.response?.data || err);
-                    setError(
-                        err.response?.data?.message ||
-                        err.response?.data?.detail ||
-                        err.response?.data?.error ||
-                        "Failed to initialize payment. Please try again."
-                    );
+                    setError(getPaymentErrorMessage(err.response?.data));
                 }
             } finally {
                 if (!isCancelled) {

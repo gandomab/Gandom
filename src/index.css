@@ -81,16 +81,3 @@ input:-webkit-autofill:active {
   transition: background-color 5000s ease-in-out 0s;
   -webkit-text-fill-color: inherit !important;
 }
-
-/* Hide Google Translate default banner & gadget */
-.goog-te-banner-frame.skiptranslate,
-.goog-te-gadget-simple,
-#goog-gt-tt,
-.goog-te-balloon-frame {
-  display: none !important;
-}
-
-body {
-  top: 0px !important;
-  position: static !important;
-}

@@ -3,6 +3,7 @@ import { HashLink } from "react-router-hash-link";
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { productService } from "../../services/api.js";
+import { useLanguage } from "../../contexts/LanguageContext";
 
 // This page is the main products page, which will display all the products in different sections (soups, desserts, waffles, side dishes). Each section will have a heading and a grid of product cards.
 //  The product data is imported from the productData file, which contains arrays of products for each category.
@@ -10,12 +11,25 @@ import { productService } from "../../services/api.js";
 
 const ProductsPage = () => {
   const [productData, setProductData] = useState({});
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [retryCount, setRetryCount] = useState(0);
   const { hash } = useLocation();
+  const { translate } = useLanguage();
 
   useEffect(() => {
+    let isActive = true;
+
     const fetchProducts = async () => {
+      setIsLoading(true);
+      setError(null);
+
       try {
         const data = await productService.getAll();
+        if (!Array.isArray(data)) {
+          throw new Error("Invalid products response");
+        }
+
         const groupedData = data.reduce((acc, product) => {
           const cat = product.category
             ? (product.category.slug || product.category.name || "other")
@@ -26,15 +40,26 @@ const ProductsPage = () => {
           return acc;
         }, {});
 
-        setProductData(groupedData);
+        if (isActive) {
+          setProductData(groupedData);
+        }
       } catch (err) {
         console.error("Failed to fetch products:", err);
-        setError("Unable to load the menu at this time.");
+        if (isActive) {
+          setError("Unable to load the menu at this time. Please try again.");
+        }
+      } finally {
+        if (isActive) {
+          setIsLoading(false);
+        }
       }
     };
 
     fetchProducts();
-  }, []);
+    return () => {
+      isActive = false;
+    };
+  }, [retryCount]);
 
   const category = Object.keys(productData);
 
@@ -65,6 +90,23 @@ const ProductsPage = () => {
 
   return (
     <main className="w-full px-4 mt-[100px] max-w-[1440px] mx-auto">
+      {isLoading ? (
+        <div role="status" className="flex min-h-[300px] items-center justify-center">
+          <p className="font-inter text-lg text-[#6D6D6D]">Loading menu...</p>
+        </div>
+      ) : error ? (
+        <div role="alert" className="flex min-h-[300px] flex-col items-center justify-center gap-4 text-center">
+          <p className="font-inter text-lg text-[#6D6D6D]">{error}</p>
+          <button
+            type="button"
+            onClick={() => setRetryCount((count) => count + 1)}
+            className="rounded-full bg-[#DEA401] px-6 py-3 font-inter font-semibold text-white hover:opacity-90"
+          >
+            Try again
+          </button>
+        </div>
+      ) : (
+        <>
 
       {/* Mobile Category Nav */}
       <nav className="sticky top-[100px] z-30 justify-items-center  lg:hidden md:hidden ">
@@ -76,7 +118,7 @@ const ProductsPage = () => {
               to={`#${cate}`}
               className="font-inter px-4 h-[28.74px] text-[11px] grid place-items-center text-center text-[#FAFAF5] font-medium rounded-full bg-[#DEA401]  hover:bg-transparent hover:border hover:border-[#DEA401] hover:text-[#DEA401] transition-colors whitespace-nowrap"
             >
-              {cate.replace(/-/g, " ").replace(/\b\w/g, l => l.toUpperCase())}
+              {translate(cate.replace(/-/g, " ").replace(/\b\w/g, l => l.toUpperCase()))}
             </HashLink>
           ))}
         </div>
@@ -91,7 +133,7 @@ const ProductsPage = () => {
           {/* Section Header with Decorative Lines */}
           <div className="flex items-center mb-8 gap-2 md:gap-4 -mx-4 w-[calc(100%+2rem)] md:mx-0 md:w-full">
             <div className="w-12 md:w-20 border-t-8 border-[#DEA401]"></div>
-            <h2 className="font-santa font-normal text-3xl md:text-4xl lg:text-5xl text-[#DEA401] text-center leading-tight mx-2 md:mx-4 capitalize">{productdishes[0]?.category?.name || category}</h2>
+            <h2 className="font-santa font-normal text-3xl md:text-4xl lg:text-5xl text-[#DEA401] text-center leading-tight mx-2 md:mx-4 capitalize">{translate(productdishes[0]?.category?.name || category)}</h2>
             <div className="flex-grow border-t-8 border-[#DEA401]"></div>
           </div>
           {/* Product Grid */}
@@ -102,6 +144,8 @@ const ProductsPage = () => {
           </div>
         </section>
       ))}
+        </>
+      )}
     </main>
 
   );

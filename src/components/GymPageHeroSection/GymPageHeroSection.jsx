@@ -1,7 +1,9 @@
 import coverImage from "../../assets/Images/7.Gym/coverhealthygympage.webp";
+import { useLanguage } from "../../contexts/LanguageContext";
 
 // this component is for the Gym hero section on the Gym page
 const GymPageHeroSection = () => {
+    const { translate } = useLanguage();
 
     return (
 
@@ -26,7 +28,7 @@ const GymPageHeroSection = () => {
                         <span className="block font-inter font-bold text-[#DEA401] leading-[120%] tracking-[-2.2%] 
                             w-[122px] h-[38px] md:w-[211px] md:h-[67px] xl:w-[335px] xl:h-[106px]
                             text-[40px] md:text-[50px] lg:text-[60px] xl:text-[88px]">
-                            Healthy
+                            {translate("Healthy")}
                         </span>
                         <span className="block font-santa font-normal text-[#0C8CE9] leading-[132%] tracking-[-2%] 
                             text-[40px] md:text-[50px] lg:text-[60px] xl:text-[94px]

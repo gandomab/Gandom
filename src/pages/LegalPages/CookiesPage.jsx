@@ -27,13 +27,18 @@ const CookiesPage = () => {
             <li>
               <strong>Strictly Necessary Cookies &amp; Storage:</strong> Required for core site
               functionality such as keeping items in your shopping cart, managing guest or
-              logged-in checkout sessions, and processing payments securely via Stripe.
+              logged-in checkout sessions, and remembering your selected language in browser
+              storage.
             </li>
             <li>
               <strong>Payment Provider Cookies (Stripe):</strong> Used by Stripe during checkout
               to prevent fraud and securely complete Card or Swish transactions.
             </li>
           </ul>
+          <p>
+            We use a manually maintained English and Swedish translation list. The site does not
+            load Google Translate or send your page content to a translation service.
+          </p>
         </div>
 
         <div>

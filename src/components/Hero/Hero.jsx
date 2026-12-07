@@ -3,9 +3,11 @@ import Cover1 from "../../assets/Images/1.Home Page/Cover1.webp";
 import Covermob from "../../assets/Images/1.Home Page/Covermob.webp";
 import Covertab from "../../assets/Images/1.Home Page/Covertab.webp";
 import logo from "../../assets/Logo Gandom/Logo white.webp";
+import { useLanguage } from "../../contexts/LanguageContext";
 
 // this component is for the hero section on the home page
 const Hero = () => {
+    const { translate } = useLanguage();
     return (
         <section
             className="relative w-full h-[450px] md:h-[508px] lg:h-[731px] overflow-hidden
@@ -38,7 +40,7 @@ const Hero = () => {
                     className="w-[150px] md:w-[238px] lg:w-[501px] mb-4"
                 />
                 <p className="text-[10px] md:text-sm lg:text-xl font-lexend">
-                    Wholesome flavors, redefined.
+                    {translate("Wholesome flavors, redefined.")}
                 </p>
             </div>
         </section>

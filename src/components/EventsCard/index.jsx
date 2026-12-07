@@ -1,8 +1,10 @@
 import React, { useState, useRef } from 'react';
+import { useLanguage } from "../../contexts/LanguageContext";
 
 const EventsCard = ({ title, image, description }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const scrollRef = useRef(null);
+  const { translate } = useLanguage();
 
   // Safely ensure `image` is handled as an array
   const images = Array.isArray(image) ? image : [image];
@@ -34,7 +36,7 @@ const EventsCard = ({ title, image, description }) => {
 
       {/* Title for Mobile */}
       <h3 className="md:hidden font-inter font-semibold text-black text-[20px] leading-[130%] text-left mb-5 w-full pl-2">
-        {title}
+        {translate(title)}
       </h3>
 
       {/* Image Section */}
@@ -74,13 +76,13 @@ const EventsCard = ({ title, image, description }) => {
 
         {/* Title under dots for Desktop and Tablet */}
         <h3 className="hidden md:block font-inter font-semibold text-black md:text-[15px] lg:text-[18px] xl:text-[24px] leading-[130%] text-left mt-2 mb-1 md:mt-3 md:mb-14 w-full pl-2">
-          {title}
+          {translate(title)}
         </h3>
       </div>
 
       {/* Text Section */}
       <div className="font-inter font-medium text-[#1E1E1E] text-[11px] md:text-[13px] lg:text-[15px] xl:text-[18px] leading-[150%] tracking-[-1.1%] flex-1 whitespace-pre-line p-1">
-        {description}
+        {translate(description)}
       </div>
     </div>
   );
