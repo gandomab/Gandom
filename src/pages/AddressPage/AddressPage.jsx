@@ -200,13 +200,39 @@ if (
 
         const shouldValidateAddress = isGuest || !hasValidSavedAddress || !addressIsEmpty;
 
-        if (!formData.prefix.trim()) newErrors.prefix = "Prefix is required";
-        if (!formData.phone.trim()) newErrors.phone = "Phone is required";
+        // Phone prefix validation
+        if (!formData.prefix.trim()) {
+            newErrors.prefix = "Prefix is required";
+        } else if (formData.prefix.trim() !== "+46") {
+            newErrors.prefix = "Only the Swedish prefix (+46) is supported";
+        }
 
+        // Phone number validation
+        if (!formData.phone.trim()) {
+            newErrors.phone = "Phone is required";
+        } else {
+            const normalizedPhone = formData.phone.trim().replace(/[\s-]/g, "");
+
+            if (!/^7\d{8}$/.test(normalizedPhone)) {
+                newErrors.phone = "Enter a valid Swedish mobile number (9 digits starting with 7)";
+            }
+        }
+
+        // Postal code validation
+        if (!formData.postalCode.trim()) {
+            newErrors.postalCode = "Postal code is required";
+        } else if (!/^\d{3}\s?\d{2}$/.test(formData.postalCode.trim())) {
+            newErrors.postalCode = "Enter a valid Swedish postal code (e.g. 111 22)";
+        }
+
+        // Required address fields
         if (shouldValidateAddress) {
-            if (!formData.addressLine1.trim()) newErrors.addressLine1 = "Address is required";
-            if (!formData.postalCode.trim()) newErrors.postalCode = "Postal code is required";
-            if (!formData.town.trim()) newErrors.town = "Town is required";
+            if (!formData.addressLine1.trim()) {
+                newErrors.addressLine1 = "Address is required";
+            }
+            if (!formData.town.trim()) {
+                newErrors.town = "Town is required";
+            }
         }
 
         if (Object.keys(newErrors).length > 0) {
