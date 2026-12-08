@@ -24,6 +24,11 @@ const AddressPage = () => {
         phone: '',
         specialNotes: '',
     });
+    const ADDRESS_FORM_STORAGE_KEY = user
+    ? `checkoutAddressForm_user_${user.id}`
+    : 'checkoutAddressForm_guest';
+    const [hasRestoredForm, setHasRestoredForm] = useState(false);
+    const [hasSavedFormForCurrentUser, setHasSavedFormForCurrentUser] = useState(false);
 
     const [errors, setErrors] = useState({});
     const [loadingAddress, setLoadingAddress] = useState(false);
@@ -42,6 +47,51 @@ const AddressPage = () => {
     const phoneRef = useRef(null);
 
     useEffect(() => {
+    setHasRestoredForm(false);
+
+    const savedFormData = sessionStorage.getItem(ADDRESS_FORM_STORAGE_KEY);
+    setHasSavedFormForCurrentUser(Boolean(savedFormData));
+
+    if (savedFormData) {
+        try {
+            setFormData(JSON.parse(savedFormData));
+        } catch (error) {
+            console.error("Failed to restore checkout address:", error);
+            sessionStorage.removeItem(ADDRESS_FORM_STORAGE_KEY);
+        }
+    } else {
+        sessionStorage.removeItem('checkoutAddressForm_guest');
+
+        setFormData({
+            name: user?.first_name || '',
+            surname: user?.last_name || '',
+            email: user?.email || '',
+            addressLine1: '',
+            addressLine2: '',
+            postalCode: '',
+            town: '',
+            province: 'Stockholm',
+            prefix: user?.phone_prefix || '',
+            phone: user?.phone || '',
+            specialNotes: ''
+        });
+    }
+
+    setHasRestoredForm(true);
+}, [ADDRESS_FORM_STORAGE_KEY, user]);
+
+    useEffect(() => {
+        if (!hasRestoredForm) return;
+
+        sessionStorage.setItem(
+            ADDRESS_FORM_STORAGE_KEY,
+            JSON.stringify(formData)
+        );
+    }, [formData, hasRestoredForm, ADDRESS_FORM_STORAGE_KEY]);
+
+    useEffect(() => {
+        if (!hasRestoredForm) return;
+
         if (!cart || cart.length === 0 || !scheduledDelivery) {
             navigate('/your-cart');
             return;
@@ -53,30 +103,34 @@ const AddressPage = () => {
         }
 
         if (user) {
-            setFormData(prev => {
-                let parsedPhone = user.phone || "";
-                let parsedPrefix = user.phone_prefix || "";
-                if (!parsedPrefix && parsedPhone) {
-                    if (parsedPhone.startsWith("+46")) {
-                        parsedPrefix = "+46";
-                        parsedPhone = parsedPhone.slice(3);
-                    } else {
-                        const match = parsedPhone.match(/^(0\d{2})(\d+)/);
-                        if (match) {
-                            parsedPrefix = match[1];
-                            parsedPhone = match[2];
+            if (!hasSavedFormForCurrentUser) {
+                setFormData(prev => {
+                    let parsedPhone = user.phone || "";
+                    let parsedPrefix = user.phone_prefix || "";
+
+                    if (!parsedPrefix && parsedPhone) {
+                        if (parsedPhone.startsWith("+46")) {
+                            parsedPrefix = "+46";
+                            parsedPhone = parsedPhone.slice(3);
+                        } else {
+                            const match = parsedPhone.match(/^(0\d{2})(\d+)/);
+                            if (match) {
+                                parsedPrefix = match[1];
+                                parsedPhone = match[2];
+                            }
                         }
                     }
-                }
-                return {
-                    ...prev,
-                    name: user.first_name || "",
-                    surname: user.last_name || "",
-                    email: user.email || "",
-                    phone: parsedPhone,
-                    prefix: parsedPrefix
-                };
-            });
+
+                    return {
+                        ...prev,
+                        name: user.first_name || "",
+                        surname: user.last_name || "",
+                        email: user.email || "",
+                        phone: parsedPhone,
+                        prefix: parsedPrefix
+                    };
+                });
+            }
 
             const fetchSavedAddress = async () => {
                 setLoadingAddress(true);
@@ -84,8 +138,11 @@ const AddressPage = () => {
                     const response = await addressService.getSavedAddress();
                     const savedAddress = response?.address;
 
-                    if (savedAddress && Object.keys(savedAddress).length > 0) {
-                        setInitialAddress(savedAddress);
+if (
+    savedAddress &&
+    Object.keys(savedAddress).length > 0 &&
+    !hasSavedFormForCurrentUser
+) {                      setInitialAddress(savedAddress);
                         setFormData(prev => ({
                             ...prev,
                             addressLine1: savedAddress.street_address || "",
@@ -106,7 +163,7 @@ const AddressPage = () => {
             };
             fetchSavedAddress();
         }
-    }, [user, isGuest, cart, scheduledDelivery, navigate]);
+    }, [user, isGuest, cart, scheduledDelivery, navigate, hasRestoredForm, hasSavedFormForCurrentUser]);
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -183,10 +240,18 @@ const AddressPage = () => {
             return;
         }
 
-        setIsSubmitting(true);
-        setErrors({});
+        const existingOrderId = localStorage.getItem('createdOrderId');
 
-        try {
+        if (existingOrderId) {
+            setCreatedOrderId(existingOrderId);
+            navigate('/pay');
+            return;
+        }
+
+setIsSubmitting(true);
+setErrors({});
+
+try {
             const addressObj = {
                 house_name: formData.addressLine2.trim(),
                 street_address: formData.addressLine1 || "",
@@ -297,7 +362,7 @@ const AddressPage = () => {
                 }
 
                 if (Object.keys(fieldErrors).length === 0) {
-                    fieldErrors.submit = data.detail || data.message || "Failed to create order. Please check details and try again.";
+                    fieldErrors.submit = data.error || data.detail || data.message || "Failed to create order. Please check details and try again.";
                 }
                 setErrors(fieldErrors);
             } else {
@@ -419,7 +484,17 @@ const AddressPage = () => {
                     <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%] mb-2">
                         Special notes
                     </label>
-                    <textarea name="specialNotes" value={formData.specialNotes} onChange={handleChange} className="w-full h-[60px] md:h-[113px] lg:h-[187px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none resize-none" />
+                    <textarea
+    name="specialNotes"
+    value={formData.specialNotes}
+    onChange={handleChange}
+    maxLength={500}
+    className="w-full h-[60px] md:h-[113px] lg:h-[187px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none resize-none"
+/>
+
+<p className="text-right text-xs text-gray-600 mt-1">
+    {formData.specialNotes.length}/500 characters
+</p>
                 </div>
 
                 {/* Save Address Default Checkbox (Only for Logged-In Users) */}
