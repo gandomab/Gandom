@@ -7,13 +7,26 @@ const api = axios.create({
     },
 });
 
+const getResponseText = (value) => {
+    if (typeof value === "string") return value;
+    if (Array.isArray(value)) return value.map(getResponseText).join(" ");
+    if (value && typeof value === "object") {
+        return Object.values(value).map(getResponseText).join(" ");
+    }
+    return "";
+};
 
+const clearAuthentication = () => {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+    localStorage.removeItem("userProfile");
+    localStorage.removeItem("isGuest");
+};
 
-
-// Request interceptor to attach JWT access token
 api.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem("accessToken");
+        const isGuest = localStorage.getItem("isGuest") === "true";
 
         const isPublicEndpoint =
             config.url && (
@@ -24,7 +37,7 @@ api.interceptors.request.use(
                 config.url.includes("/api/subscriptions/")
             );
 
-        if (token && !isPublicEndpoint) {
+        if (token && !isGuest && !isPublicEndpoint) {
             config.headers = config.headers || {};
             config.headers["Authorization"] = `Bearer ${token}`;
         }
@@ -34,17 +47,32 @@ api.interceptors.request.use(
     (error) => Promise.reject(error)
 );
 
-// Response interceptor to refresh expired access tokens
 api.interceptors.response.use(
     (response) => response,
     async (error) => {
         const originalRequest = error.config;
+        const responseText = getResponseText(error.response?.data).toLowerCase();
+        const isInvalidToken =
+            responseText.includes("given token not valid for any token type") ||
+            responseText.includes("token_not_valid");
 
         const isLoginRequest =
             originalRequest?.url?.includes("/api/accounts/login/");
 
         const isRefreshRequest =
             originalRequest?.url?.includes("/api/accounts/token/refresh/");
+
+        if (
+            isInvalidToken &&
+            (error.response?.status !== 401 || originalRequest?._retry) &&
+            (localStorage.getItem("accessToken") || localStorage.getItem("userProfile"))
+        ) {
+            clearAuthentication();
+            if (window.location.pathname !== "/login") {
+                window.location.assign("/login");
+            }
+            return Promise.reject(error);
+        }
 
         if (
             error.response?.status === 401 &&
@@ -86,12 +114,8 @@ api.interceptors.response.use(
             }
 
             // Refresh failed or refresh token is unavailable
-            localStorage.removeItem("accessToken");
-            localStorage.removeItem("refreshToken");
-            localStorage.removeItem("userProfile");
-            localStorage.removeItem("isGuest");
-
-            window.location.href = "/login";
+            clearAuthentication();
+            window.location.assign("/login");
         }
 
         return Promise.reject(error);

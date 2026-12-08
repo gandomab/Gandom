@@ -50,15 +50,26 @@ const CalendarSection = () => {
     const [loading, setLoading] = useState(false);
     const [reasonMessage, setReasonMessage] = useState(null);
     const [errorMessage, setErrorMessage] = useState(null);
+    const [selectionMessage, setSelectionMessage] = useState(null);
     const slotsCacheRef = useRef(new Map());
     const slotsRequestsRef = useRef(new Map());
+    const scheduledDeliveryRef = useRef(scheduledDelivery);
 
-    const fetchDateSlots = useCallback((date) => {
-        if (slotsCacheRef.current.has(date)) {
-            return Promise.resolve(slotsCacheRef.current.get(date));
+    useEffect(() => {
+        scheduledDeliveryRef.current = scheduledDelivery;
+    }, [scheduledDelivery]);
+
+    const fetchDateSlots = useCallback((date, forceRefresh = false) => {
+        const cached = slotsCacheRef.current.get(date);
+        if (cached && !forceRefresh) {
+            return Promise.resolve(cached);
         }
         if (slotsRequestsRef.current.has(date)) {
             return slotsRequestsRef.current.get(date);
+        }
+
+        if (forceRefresh) {
+            slotsCacheRef.current.delete(date);
         }
 
         const request = deliveryService.getSlots(date)
@@ -80,6 +91,7 @@ const CalendarSection = () => {
         setFetchedDate(null);
         setReasonMessage(null);
         setErrorMessage(null);
+        setSelectionMessage(null);
     };
 
     useEffect(() => {
@@ -176,11 +188,12 @@ const CalendarSection = () => {
         setLoading(true);
         setErrorMessage(null);
         setReasonMessage(null);
+        setSelectionMessage(null);
 
         const fetchSlots = async () => {
             try {
                 const formattedDate = formatDateKey(selectedDate);
-                const data = await fetchDateSlots(formattedDate);
+                const data = await fetchDateSlots(formattedDate, true);
                 
                 if (!isMounted) return;
 
@@ -188,6 +201,7 @@ const CalendarSection = () => {
                     (slot) => slot.available === true
                 );
                 const isDateAvailable = data.is_available !== false && hasAvailableSlots;
+                const activeSlots = (data.slots || []).filter(slot => slot.available === true);
                 setDateStatuses((previous) => ({
                     ...previous,
                     [formattedDate]: isDateAvailable ? 'available' : 'unavailable',
@@ -198,9 +212,21 @@ const CalendarSection = () => {
                     setAvailableSlots([]);
                     setFetchedDate(null);
                 } else {
-                    const activeSlots = (data.slots || []).filter(slot => slot.available === true);
                     setAvailableSlots(activeSlots);
                     setFetchedDate(data.date);
+                }
+
+                const currentSchedule = scheduledDeliveryRef.current;
+                const selectedScheduleMatchesDate =
+                    currentSchedule?.date?.split('T')[0] === formattedDate;
+                const selectedSlotStillAvailable = activeSlots.some(
+                    (slot) => String(slot.id) === String(currentSchedule?.slotId)
+                );
+
+                if (selectedScheduleMatchesDate && !selectedSlotStillAvailable) {
+                    setSelectedSlotId(null);
+                    setScheduledDelivery(null);
+                    setSelectionMessage("Your selected delivery time is no longer available. Please choose another time.");
                 }
             } catch (err) {
                 console.error("Error fetching delivery slots:", err);
@@ -220,7 +246,7 @@ const CalendarSection = () => {
         return () => {
             isMounted = false;
         };
-    }, [selectedDate, fetchDateSlots]);
+    }, [selectedDate, fetchDateSlots, setScheduledDelivery]);
 
     return (
         <div className="flex flex-col gap-6">
@@ -274,6 +300,11 @@ const CalendarSection = () => {
                     {availabilityCheckFailed && (
                         <p role="alert" className="text-red-500 font-inter text-[12px] md:text-[15px] text-center py-2">
                             {translate("Some delivery dates could not be checked. Please refresh and try again.")}
+                        </p>
+                    )}
+                    {selectionMessage && (
+                        <p role="alert" className="text-[#CC0000] font-inter text-[12px] md:text-[15px] text-center py-2">
+                            {translate(selectionMessage)}
                         </p>
                     )}
                     {loading ? (

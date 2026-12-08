@@ -16,7 +16,7 @@ const OrderSummary = () => {
     } = useCart();
     const navigate = useNavigate();
     const { translate } = useLanguage();
-    const { user, isGuest } = useUser();
+    const { user } = useUser();
     const [checkoutAttempted, setCheckoutAttempted] = useState(false);
     const isCartEmpty = !cart?.length;
     const hasScheduledDelivery = Boolean(scheduledDelivery?.date)
@@ -34,7 +34,7 @@ const OrderSummary = () => {
             return;
         }
 
-        navigate(user || isGuest ? "/address" : "/login");
+        navigate(user ? "/address" : "/login");
         window.scrollTo(0, 0);
     };
 

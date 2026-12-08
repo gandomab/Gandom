@@ -36,6 +36,7 @@ const AddressPage = () => {
     const [saveAddressDefault, setSaveAddressDefault] = useState(false);
     const [initialAddress, setInitialAddress] = useState(null);
     const [showPayPopup, setShowPayPopup] = useState(false);
+    const [deliverySlotUnavailable, setDeliverySlotUnavailable] = useState(false);
 
     const nameRef = useRef(null);
     const surnameRef = useRef(null);
@@ -274,10 +275,11 @@ if (
             return;
         }
 
-setIsSubmitting(true);
-setErrors({});
+        setIsSubmitting(true);
+        setErrors({});
+        setDeliverySlotUnavailable(false);
 
-try {
+        try {
             const addressObj = {
                 house_name: formData.addressLine2.trim(),
                 street_address: formData.addressLine1 || "",
@@ -362,29 +364,39 @@ try {
                         return parseError(errValue[0]);
                     }
                     if (typeof errValue === 'object') {
-                        const keys = Object.keys(errValue);
-                        if (keys.length > 0) {
-                            return `${keys[0]}: ${parseError(errValue[keys[0]])}`;
-                        }
-                        return JSON.stringify(errValue);
+                        return Object.entries(errValue)
+                            .map(([key, value]) => `${key}: ${parseError(value)}`)
+                            .join(' ');
                     }
                     return String(errValue);
                 };
 
-                if (data.customer) {
-                    fieldErrors.submit = parseError(data.customer);
-                }
-                if (data.address) {
-                    fieldErrors.addressLine1 = parseError(data.address);
-                }
-                if (data.delivery) {
-                    fieldErrors.submit = parseError(data.delivery);
-                }
-                if (data.items) {
-                    fieldErrors.submit = parseError(data.items);
-                }
-                if (data.non_field_errors) {
-                    fieldErrors.submit = parseError(data.non_field_errors);
+                const backendErrorText = parseError(data).toLowerCase();
+                const isSlotCapacityError =
+                    /(slot|delivery time)/.test(backendErrorText) &&
+                    /(full|capacity|unavailable|no longer|maximum|limit|no available|booked)/.test(backendErrorText);
+
+                if (isSlotCapacityError) {
+                    setDeliverySlotUnavailable(true);
+                    fieldErrors.submit = "That delivery time has just filled up. Please choose another available time.";
+                } else {
+                    if (data.error) {
+                        fieldErrors.submit = parseError(data.error);
+                    } else if (data.customer) {
+                        fieldErrors.submit = parseError(data.customer);
+                    }
+                    if (data.address) {
+                        fieldErrors.addressLine1 = parseError(data.address);
+                    }
+                    if (data.delivery) {
+                        fieldErrors.submit = parseError(data.delivery);
+                    }
+                    if (data.items) {
+                        fieldErrors.submit = parseError(data.items);
+                    }
+                    if (data.non_field_errors) {
+                        fieldErrors.submit = parseError(data.non_field_errors);
+                    }
                 }
 
                 if (Object.keys(fieldErrors).length === 0) {
@@ -545,6 +557,18 @@ try {
                 {/* Submit */}
                 <div className="flex flex-col items-end pt-8 gap-4">
                     {errors.submit && <p className="text-[#CC0000] font-inter text-[12px] md:text-[14px] xl:text-[18px]">{errors.submit}</p>}
+                    {deliverySlotUnavailable && (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                navigate('/your-cart');
+                                window.scrollTo(0, 0);
+                            }}
+                            className="font-inter text-[#0C8CE9] underline text-[12px] md:text-[14px] xl:text-[18px]"
+                        >
+                            Choose another delivery time
+                        </button>
+                    )}
                     <button
                         type="submit"
                         disabled={isSubmitting || loadingAddress}

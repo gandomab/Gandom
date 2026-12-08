@@ -143,6 +143,8 @@ const swedishText = {
   "Failed to load delivery slots. Please try again later.":
     "Det gick inte att läsa in leveranstiderna. Försök igen senare.",
   "No delivery slots available for this date.": "Inga leveranstider finns tillgängliga detta datum.",
+  "Your selected delivery time is no longer available. Please choose another time.":
+    "Den valda leveranstiden är inte längre tillgänglig. Välj en annan tid.",
   "Checking delivery date availability...": "Kontrollerar tillgängliga leveransdatum...",
   "Some delivery dates could not be checked. Please refresh and try again.":
     "Vissa leveransdatum kunde inte kontrolleras. Uppdatera sidan och försök igen.",
