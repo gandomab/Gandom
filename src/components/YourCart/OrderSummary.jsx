@@ -3,6 +3,7 @@ import { useCart } from "../../contexts/CartContext";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { useUser } from "../../contexts/UserContext";
+import { productService } from "../../services/api";
 
 const OrderSummary = () => {
     const {
@@ -29,15 +30,64 @@ const OrderSummary = () => {
         window.scrollTo(0, 0);
     };
 
-    const handleCheckout = () => {
-        setCheckoutAttempted(true);
-        if (isCartEmpty || !hasScheduledDelivery) {
+    const [isCheckingStock, setIsCheckingStock] = useState(false);
+const [stockError, setStockError] = useState("");
+
+const handleCheckout = async () => {
+    setCheckoutAttempted(true);
+    setStockError("");
+
+    if (isCartEmpty || !hasScheduledDelivery || isCheckingStock) {
+        return;
+    }
+
+    setIsCheckingStock(true);
+
+    try {
+        const latestProducts = await productService.getAll();
+
+        if (!Array.isArray(latestProducts)) {
+            throw new Error("Invalid products response");
+        }
+
+        const unavailableItems = cart.filter((cartItem) => {
+            const latestProduct = latestProducts.find(
+                (product) =>
+                    String(product.id) === String(cartItem.id)
+            );
+
+            return (
+                !latestProduct ||
+                latestProduct.stock_status === "out_of_stock" ||
+                (
+                    latestProduct.stock_quantity !== null &&
+                    latestProduct.stock_quantity !== undefined &&
+                    latestProduct.stock_quantity < cartItem.quantity
+                )
+            );
+        });
+
+        if (unavailableItems.length > 0) {
+            setStockError(
+                `Some items are unavailable or have insufficient stock: ${
+                    unavailableItems.map(item => item.name || item.title).join(", ")
+                }. Please remove them from your cart to continue.`
+            );
             return;
         }
 
         navigate(user ? "/address" : "/login");
         window.scrollTo(0, 0);
-    };
+
+    } catch (error) {
+        console.error("Stock validation failed:", error);
+        setStockError(
+            "Unable to verify product availability. Please try again."
+        );
+    } finally {
+        setIsCheckingStock(false);
+    }
+};
 
     const handleCancelOrder = () => {
         const confirmed = window.confirm(
@@ -116,9 +166,9 @@ const OrderSummary = () => {
                 </div>
             </div>
 
-            {checkoutError && (
+            {(checkoutError || stockError) && (
                 <p role="alert" className="mt-4 text-[#CC0000] text-[12px] md:text-[14px]">
-                    {translate(checkoutError)}
+                    {stockError || translate(checkoutError)}
                 </p>
             )}
 
@@ -132,13 +182,15 @@ const OrderSummary = () => {
                     </button>
                     <div className="flex flex-col gap-3">
                         <button
-                            disabled={isCartEmpty || !hasScheduledDelivery}
+                            disabled={isCartEmpty || !hasScheduledDelivery || isCheckingStock}
                             className={`w-[110px] bg-[#E6B220] hover:opacity-90 transition text-[#F2EDE0] py-2 border border-transparent rounded-full font-inter font-semibold text-[10px] leading-[130%] ${
-                                isCartEmpty || !hasScheduledDelivery ? "cursor-not-allowed opacity-50" : ""
+                                isCartEmpty || !hasScheduledDelivery || isCheckingStock
+                                    ? "cursor-not-allowed opacity-50"
+                                    : ""
                             }`}
                             onClick={handleCheckout}
                         >
-                            {translate("Checkout")}
+                            {isCheckingStock ? "Checking..." : translate("Checkout")}
                         </button>
 
                         <button
@@ -155,13 +207,15 @@ const OrderSummary = () => {
 
                 <div className="hidden md:flex flex-col items-center gap-4">
                     <button
-                        disabled={isCartEmpty || !hasScheduledDelivery}
+                        disabled={isCartEmpty || !hasScheduledDelivery || isCheckingStock}
                         className={`w-full bg-[#E6B220] hover:opacity-90 transition text-[#F2EDE0] py-4 rounded-2xl font-inter font-semibold md:text-[20px] lg:text-[36px] leading-[130%] ${
-                            isCartEmpty || !hasScheduledDelivery ? "cursor-not-allowed opacity-50" : ""
+                            isCartEmpty || !hasScheduledDelivery || isCheckingStock
+                                ? "cursor-not-allowed opacity-50"
+                                : ""
                         }`}
                         onClick={handleCheckout}
                     >
-                        {translate("Checkout")}
+                        {isCheckingStock ? "Checking..." : translate("Checkout")}
                     </button>
 
                     <button

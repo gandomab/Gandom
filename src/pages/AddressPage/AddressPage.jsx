@@ -65,8 +65,10 @@ const AddressPage = () => {
         specialNotes: '',
     });
     const ADDRESS_FORM_STORAGE_KEY = user
-    ? `checkoutAddressForm_user_${user.id}`
-    : 'checkoutAddressForm_guest';
+        ? `checkoutAddressForm_user_${user.id}`
+        : 'checkoutAddressForm_guest';
+
+    const GUEST_CONTACT_STORAGE_KEY = "guestCheckoutContact";
     const [hasRestoredForm, setHasRestoredForm] = useState(false);
     const [hasSavedFormForCurrentUser, setHasSavedFormForCurrentUser] = useState(false);
 
@@ -74,6 +76,7 @@ const AddressPage = () => {
     const [loadingAddress, setLoadingAddress] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [saveAddressDefault, setSaveAddressDefault] = useState(false);
+    const submissionLockRef = useRef(false);
     const [initialAddress, setInitialAddress] = useState(null);
     const [showPayPopup, setShowPayPopup] = useState(false);
     const [deliverySlotUnavailable, setDeliverySlotUnavailable] = useState(false);
@@ -89,8 +92,17 @@ const AddressPage = () => {
     useEffect(() => {
     setHasRestoredForm(false);
 
-    const savedFormData = localStorage.getItem(ADDRESS_FORM_STORAGE_KEY);
-    setHasSavedFormForCurrentUser(Boolean(savedFormData));
+const savedFormData = sessionStorage.getItem(ADDRESS_FORM_STORAGE_KEY);
+
+const savedGuestContact = !user
+    ? localStorage.getItem(GUEST_CONTACT_STORAGE_KEY)
+    : null;
+
+const guestContact = savedGuestContact
+    ? JSON.parse(savedGuestContact)
+    : null;
+
+setHasSavedFormForCurrentUser(Boolean(savedFormData));
 
     if (savedFormData) {
         try {
@@ -113,7 +125,21 @@ const AddressPage = () => {
             setHasSavedFormForCurrentUser(false);
         }
     } else {
-        setFormData(createEmptyFormData(user));
+sessionStorage.removeItem('checkoutAddressForm_guest');
+
+setFormData({
+    name: user?.first_name || guestContact?.name || '',
+    surname: user?.last_name || guestContact?.surname || '',
+    email: user?.email || guestContact?.email || '',
+    addressLine1: '',
+    addressLine2: '',
+    postalCode: '',
+    town: '',
+    province: 'Stockholm',
+    prefix: user?.phone_prefix || guestContact?.prefix || '',
+    phone: user?.phone || guestContact?.phone || '',
+    specialNotes: ''
+});
     }
 
     setHasRestoredForm(true);
@@ -127,6 +153,23 @@ const AddressPage = () => {
             JSON.stringify(formData)
         );
     }, [formData, hasRestoredForm, ADDRESS_FORM_STORAGE_KEY]);
+
+    useEffect(() => {
+        if (!hasRestoredForm || user) return;
+
+        const guestContact = {
+            name: formData.name,
+            surname: formData.surname,
+            email: formData.email,
+            prefix: formData.prefix,
+            phone: formData.phone,
+        };
+
+        localStorage.setItem(
+            GUEST_CONTACT_STORAGE_KEY,
+            JSON.stringify(guestContact)
+        );
+    }, [formData, hasRestoredForm, user]);
 
     useEffect(() => {
         if (!hasRestoredForm) return;
@@ -202,6 +245,12 @@ if (
     const handleSubmit = async (e) => {
         e.preventDefault();
         setDeliverySlotUnavailable(false);
+
+        // Prevent multiple submissions before React updates the UI
+        if (submissionLockRef.current) return;
+
+        submissionLockRef.current = true;
+
         const newErrors = {};
 
         if (!formData.name.trim()) {
@@ -307,21 +356,18 @@ if (
                 phoneRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 phoneRef.current.focus();
             }
-            return;
-        }
+            submissionLockRef.current = false;
 
-        const existingOrderId = localStorage.getItem('createdOrderId');
-
-        if (existingOrderId) {
-            setCreatedOrderId(existingOrderId);
-            navigate('/pay');
             return;
         }
 
         setIsSubmitting(true);
         setErrors({});
 
+        let orderCreated = false;
+
         try {
+
             const addressObj = {
                 ...(formData.addressLine2.trim() ? { house_name: formData.addressLine2.trim() } : {}),
                 ...(formData.doorCode.trim() ? { door_code: formData.doorCode.trim() } : {}),
@@ -379,6 +425,9 @@ if (
             }
 
             const response = await orderService.createOrder(orderPayload);
+
+            // Mark the order as created to prevent duplicate submissions
+            orderCreated = true;
             
             const orderId = response.id;
             localStorage.setItem('createdOrderId', orderId);
@@ -492,7 +541,10 @@ if (
                 setErrors({ submit: "Failed to create order. Please check details and try again." });
             }
         } finally {
-            setIsSubmitting(false);
+            if (!orderCreated) {
+                submissionLockRef.current = false;
+                setIsSubmitting(false);
+            }
         }
     };
 
