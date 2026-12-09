@@ -6,6 +6,45 @@ import { useCart } from '../../contexts/CartContext';
 import { addressService, orderService } from '../../services/api';
 import TransitionPopup from '../../components/TransitionPopup/TransitionPopup';
 
+const createEmptyFormData = (user) => ({
+    name: user?.first_name || '',
+    surname: user?.last_name || '',
+    email: user?.email || '',
+    addressLine1: '',
+    addressLine2: '',
+    doorCode: '',
+    postalCode: '',
+    town: '',
+    province: 'Stockholm',
+    prefix: '+46',
+    phone: String(user?.phone || ''),
+    specialNotes: '',
+});
+
+const normalizeSwedishMobile = (phone) => {
+    const normalized = String(phone ?? '').trim().replace(/[\s-]/g, '');
+
+    if (/^07\d{8}$/.test(normalized)) return `+46${normalized.slice(1)}`;
+    if (/^7\d{8}$/.test(normalized)) return `+46${normalized}`;
+    if (/^\+467\d{8}$/.test(normalized)) return normalized;
+
+    return null;
+};
+
+const getNationalPhoneDisplay = (phone) => {
+    const phoneValue = String(phone ?? '');
+    const normalizedPhone = normalizeSwedishMobile(phoneValue);
+    return normalizedPhone ? `0${normalizedPhone.slice(3)}` : phoneValue;
+};
+
+const formatBackendError = (value) => {
+    if (Array.isArray(value)) return value.map(formatBackendError).filter(Boolean).join(' ');
+    if (value && typeof value === 'object') {
+        return Object.values(value).map(formatBackendError).filter(Boolean).join(' ');
+    }
+    return value ? String(value) : '';
+};
+
 const AddressPage = () => {
     const navigate = useNavigate();
     const { user, isGuest } = useUser();
@@ -17,10 +56,11 @@ const AddressPage = () => {
         email: '',
         addressLine1: '',
         addressLine2: '',
+        doorCode: '',
         postalCode: '',
         town: '',
         province: 'Stockholm',
-        prefix: '',
+        prefix: '+46',
         phone: '',
         specialNotes: '',
     });
@@ -44,38 +84,36 @@ const AddressPage = () => {
     const addressLine1Ref = useRef(null);
     const postalCodeRef = useRef(null);
     const townRef = useRef(null);
-    const prefixRef = useRef(null);
     const phoneRef = useRef(null);
 
     useEffect(() => {
     setHasRestoredForm(false);
 
-    const savedFormData = sessionStorage.getItem(ADDRESS_FORM_STORAGE_KEY);
+    const savedFormData = localStorage.getItem(ADDRESS_FORM_STORAGE_KEY);
     setHasSavedFormForCurrentUser(Boolean(savedFormData));
 
     if (savedFormData) {
         try {
-            setFormData(JSON.parse(savedFormData));
+            const saved = JSON.parse(savedFormData);
+            if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
+                throw new Error('Saved checkout details are not an object');
+            }
+            setFormData({
+                ...createEmptyFormData(user),
+                ...saved,
+                email: typeof saved.email === 'string' ? saved.email : '',
+                phone: getNationalPhoneDisplay(typeof saved.phone === 'string' ? saved.phone : ''),
+                province: 'Stockholm',
+                prefix: '+46',
+            });
         } catch (error) {
             console.error("Failed to restore checkout address:", error);
-            sessionStorage.removeItem(ADDRESS_FORM_STORAGE_KEY);
+            localStorage.removeItem(ADDRESS_FORM_STORAGE_KEY);
+            setFormData(createEmptyFormData(user));
+            setHasSavedFormForCurrentUser(false);
         }
     } else {
-        sessionStorage.removeItem('checkoutAddressForm_guest');
-
-        setFormData({
-            name: user?.first_name || '',
-            surname: user?.last_name || '',
-            email: user?.email || '',
-            addressLine1: '',
-            addressLine2: '',
-            postalCode: '',
-            town: '',
-            province: 'Stockholm',
-            prefix: user?.phone_prefix || '',
-            phone: user?.phone || '',
-            specialNotes: ''
-        });
+        setFormData(createEmptyFormData(user));
     }
 
     setHasRestoredForm(true);
@@ -84,7 +122,7 @@ const AddressPage = () => {
     useEffect(() => {
         if (!hasRestoredForm) return;
 
-        sessionStorage.setItem(
+        localStorage.setItem(
             ADDRESS_FORM_STORAGE_KEY,
             JSON.stringify(formData)
         );
@@ -106,29 +144,13 @@ const AddressPage = () => {
         if (user) {
             if (!hasSavedFormForCurrentUser) {
                 setFormData(prev => {
-                    let parsedPhone = user.phone || "";
-                    let parsedPrefix = user.phone_prefix || "";
-
-                    if (!parsedPrefix && parsedPhone) {
-                        if (parsedPhone.startsWith("+46")) {
-                            parsedPrefix = "+46";
-                            parsedPhone = parsedPhone.slice(3);
-                        } else {
-                            const match = parsedPhone.match(/^(0\d{2})(\d+)/);
-                            if (match) {
-                                parsedPrefix = match[1];
-                                parsedPhone = match[2];
-                            }
-                        }
-                    }
-
                     return {
                         ...prev,
                         name: user.first_name || "",
                         surname: user.last_name || "",
                         email: user.email || "",
-                        phone: parsedPhone,
-                        prefix: parsedPrefix
+                        phone: getNationalPhoneDisplay(user.phone || ""),
+                        prefix: "+46"
                     };
                 });
             }
@@ -148,8 +170,9 @@ if (
                             ...prev,
                             addressLine1: savedAddress.street_address || "",
                             addressLine2: savedAddress.house_name || "",
-                            postalCode: savedAddress.postal_code || "",
-                            town: savedAddress.town || "",
+                            doorCode: savedAddress.door_code || "",
+                            postalCode: String(savedAddress.postal_code || ""),
+                            town: String(savedAddress.town || ""),
                             province: savedAddress.province
                                 ? savedAddress.province.charAt(0).toUpperCase() + savedAddress.province.slice(1)
                                 : "Stockholm",
@@ -167,7 +190,10 @@ if (
     }, [user, isGuest, cart, scheduledDelivery, navigate, hasRestoredForm, hasSavedFormForCurrentUser]);
 
     const handleChange = (e) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value });
+        const value = e.target.name === 'email'
+            ? e.target.value.toLowerCase()
+            : e.target.value;
+        setFormData({ ...formData, [e.target.name]: value });
         if (errors[e.target.name]) {
             setErrors({ ...errors, [e.target.name]: '' });
         }
@@ -175,15 +201,42 @@ if (
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setDeliverySlotUnavailable(false);
         const newErrors = {};
 
-        if (!formData.name.trim()) newErrors.name = "Name is required";
-        if (!formData.surname.trim()) newErrors.surname = "Surname is required";
+        if (!formData.name.trim()) {
+            newErrors.name = "Name is required";
+        } else if (formData.name.trim().length > 150) {
+            newErrors.name = "Name must be 150 characters or fewer.";
+        }
+        if (!formData.surname.trim()) {
+            newErrors.surname = "Surname is required";
+        } else if (formData.surname.trim().length > 150) {
+            newErrors.surname = "Surname must be 150 characters or fewer.";
+        }
 
         if (!formData.email.trim()) {
             newErrors.email = "Email is required";
-        } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
             newErrors.email = "Email format is invalid";
+        }
+
+        if (formData.addressLine1.trim().length > 255) {
+            newErrors.addressLine1 = "Address must be 255 characters or fewer.";
+        }
+        if (formData.addressLine2.trim().length > 255) {
+            newErrors.addressLine2 = "Apartment or floor must be 255 characters or fewer.";
+        }
+        if (formData.doorCode.trim().length > 20) {
+            newErrors.doorCode = "Door code must be 20 characters or fewer.";
+        }
+        if (formData.town.trim().length > 100) {
+            newErrors.town = "Town must be 100 characters or fewer.";
+        } else if (formData.town.trim() && !/\p{L}/u.test(formData.town.trim())) {
+            newErrors.town = "Please enter a valid town.";
+        }
+        if (formData.specialNotes.length > 500) {
+            newErrors.specialNotes = "Maximum 500 characters.";
         }
 
         const addressIsEmpty = 
@@ -201,37 +254,30 @@ if (
 
         const shouldValidateAddress = isGuest || !hasValidSavedAddress || !addressIsEmpty;
 
-        // Phone prefix validation
-        if (!formData.prefix.trim()) {
-            newErrors.prefix = "Prefix is required";
-        } else if (formData.prefix.trim() !== "+46") {
-            newErrors.prefix = "Only the Swedish prefix (+46) is supported";
-        }
-
-        // Phone number validation
         if (!formData.phone.trim()) {
             newErrors.phone = "Phone is required";
-        } else {
-            const normalizedPhone = formData.phone.trim().replace(/[\s-]/g, "");
-
-            if (!/^7\d{8}$/.test(normalizedPhone)) {
-                newErrors.phone = "Enter a valid Swedish mobile number (9 digits starting with 7)";
-            }
+        } else if (!normalizeSwedishMobile(formData.phone)) {
+            newErrors.phone = "Please enter a valid Swedish mobile number.";
         }
 
-        // Postal code validation
+        const normalizedPostalCode = formData.postalCode.trim().replace(/\s/g, '');
         if (!formData.postalCode.trim()) {
             newErrors.postalCode = "Postal code is required";
         } else if (!/^\d{3}\s?\d{2}$/.test(formData.postalCode.trim())) {
-            newErrors.postalCode = "Enter a valid Swedish postal code (e.g. 111 22)";
+            newErrors.postalCode = "Please enter a valid Swedish postal code.";
+        } else if (
+            !normalizedPostalCode.startsWith('1') &&
+            !(Number(normalizedPostalCode) >= 76000 && Number(normalizedPostalCode) <= 76499)
+        ) {
+            newErrors.postalCode = "Sorry, we only deliver within Stockholm County.";
         }
 
         // Required address fields
         if (shouldValidateAddress) {
-            if (!formData.addressLine1.trim()) {
+            if (!formData.addressLine1.trim() && !newErrors.addressLine1) {
                 newErrors.addressLine1 = "Address is required";
             }
-            if (!formData.town.trim()) {
+            if (!formData.town.trim() && !newErrors.town) {
                 newErrors.town = "Town is required";
             }
         }
@@ -257,9 +303,6 @@ if (
             } else if (newErrors.town && townRef.current) {
                 townRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 townRef.current.focus();
-            } else if (newErrors.prefix && prefixRef.current) {
-                prefixRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                prefixRef.current.focus();
             } else if (newErrors.phone && phoneRef.current) {
                 phoneRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 phoneRef.current.focus();
@@ -277,16 +320,16 @@ if (
 
         setIsSubmitting(true);
         setErrors({});
-        setDeliverySlotUnavailable(false);
 
         try {
             const addressObj = {
-                house_name: formData.addressLine2.trim(),
-                street_address: formData.addressLine1 || "",
-                town: formData.town || "",
-                province: formData.province ? (formData.province.charAt(0).toUpperCase() + formData.province.slice(1)) : "Stockholm",
-                postal_code: formData.postalCode || "",
-                additional_notes: formData.specialNotes || ""
+                ...(formData.addressLine2.trim() ? { house_name: formData.addressLine2.trim() } : {}),
+                ...(formData.doorCode.trim() ? { door_code: formData.doorCode.trim() } : {}),
+                street_address: formData.addressLine1.trim(),
+                town: formData.town.trim(),
+                province: "Stockholm",
+                postal_code: normalizedPostalCode,
+                additional_notes: formData.specialNotes.trim()
             };
 
             if (user && saveAddressDefault && !addressIsEmpty) {
@@ -311,8 +354,8 @@ if (
                 orderPayload.customer = {
                     first_name: formData.name.trim(),
                     last_name: formData.surname.trim(),
-                    email: formData.email.trim(),
-                    phone: `${formData.prefix} ${formData.phone}`.trim()
+                    email: formData.email.trim().toLowerCase(),
+                    phone: normalizeSwedishMobile(formData.phone)
                 };
                 orderPayload.address = addressObj;
             } else {
@@ -322,10 +365,11 @@ if (
                 } else {
                     isAddressModified =
                         (addressObj.street_address !== (initialAddress.street_address || "")) ||
-                        (addressObj.house_name !== (initialAddress.house_name || "")) ||
+                        ((addressObj.house_name || "") !== (initialAddress.house_name || "")) ||
+                        ((addressObj.door_code || "") !== (initialAddress.door_code || "")) ||
                         (addressObj.town !== (initialAddress.town || "")) ||
                         (addressObj.province.toLowerCase() !== (initialAddress.province || "Stockholm").toLowerCase()) ||
-                        (addressObj.postal_code !== (initialAddress.postal_code || "")) ||
+                        (addressObj.postal_code !== (initialAddress.postal_code || "").replace(/\s/g, "")) ||
                         (addressObj.additional_notes !== (initialAddress.additional_notes || ""));
                 }
 
@@ -358,20 +402,7 @@ if (
                 const data = err.response.data;
                 const fieldErrors = {};
 
-                const parseError = (errValue) => {
-                    if (!errValue) return "";
-                    if (Array.isArray(errValue)) {
-                        return parseError(errValue[0]);
-                    }
-                    if (typeof errValue === 'object') {
-                        return Object.entries(errValue)
-                            .map(([key, value]) => `${key}: ${parseError(value)}`)
-                            .join(' ');
-                    }
-                    return String(errValue);
-                };
-
-                const backendErrorText = parseError(data).toLowerCase();
+                const backendErrorText = JSON.stringify(data).toLowerCase();
                 const isSlotCapacityError =
                     /(slot|delivery time)/.test(backendErrorText) &&
                     /(full|capacity|unavailable|no longer|maximum|limit|no available|booked)/.test(backendErrorText);
@@ -380,22 +411,76 @@ if (
                     setDeliverySlotUnavailable(true);
                     fieldErrors.submit = "That delivery time has just filled up. Please choose another available time.";
                 } else {
+                    const fieldMap = {
+                        first_name: 'name',
+                        name: 'name',
+                        last_name: 'surname',
+                        surname: 'surname',
+                        email: 'email',
+                        phone: 'phone',
+                        prefix: 'phone',
+                        street_address: 'addressLine1',
+                        address_line_1: 'addressLine1',
+                        house_name: 'addressLine2',
+                        address_line_2: 'addressLine2',
+                        door_code: 'doorCode',
+                        postal_code: 'postalCode',
+                        town: 'town',
+                        province: 'province',
+                        additional_notes: 'specialNotes',
+                    };
+                    const addFieldErrors = (source) => {
+                        if (!source || typeof source !== 'object' || Array.isArray(source)) {
+                            return false;
+                        }
+
+                        let mappedAny = false;
+                        Object.entries(source).forEach(([backendField, value]) => {
+                            const field = fieldMap[backendField];
+                            const message = formatBackendError(value);
+                            if (field && message) {
+                                fieldErrors[field] = message;
+                                mappedAny = true;
+                            } else if (message) {
+                                fieldErrors.submit = fieldErrors.submit || message;
+                            }
+                        });
+                        return mappedAny;
+                    };
+
+                    const addNamespaceErrors = (source) => {
+                        if (source && typeof source === 'object' && !Array.isArray(source)) {
+                            addFieldErrors(source);
+                        } else if (source) {
+                            fieldErrors.submit = fieldErrors.submit || formatBackendError(source);
+                        }
+                    };
+
+                    addNamespaceErrors(data.customer);
+                    addNamespaceErrors(data.address);
+                    addFieldErrors(data.fields);
+
+                    Object.entries(data).forEach(([backendField, value]) => {
+                        const field = fieldMap[backendField];
+                        const message = formatBackendError(value);
+                        if (field && message) fieldErrors[field] = message;
+                    });
+
                     if (data.error) {
-                        fieldErrors.submit = parseError(data.error);
-                    } else if (data.customer) {
-                        fieldErrors.submit = parseError(data.customer);
+                        if (!addFieldErrors(data.error)) {
+                            fieldErrors.submit = formatBackendError(data.error);
+                        }
                     }
-                    if (data.address) {
-                        fieldErrors.addressLine1 = parseError(data.address);
+                    if (data.delivery || data.items || data.non_field_errors) {
+                        fieldErrors.submit = [
+                            fieldErrors.submit,
+                            formatBackendError(data.delivery),
+                            formatBackendError(data.items),
+                            formatBackendError(data.non_field_errors),
+                        ].filter(Boolean).join(' ');
                     }
-                    if (data.delivery) {
-                        fieldErrors.submit = parseError(data.delivery);
-                    }
-                    if (data.items) {
-                        fieldErrors.submit = parseError(data.items);
-                    }
-                    if (data.non_field_errors) {
-                        fieldErrors.submit = parseError(data.non_field_errors);
+                    if (!Object.keys(fieldErrors).length) {
+                        fieldErrors.submit = formatBackendError(data.detail || data.message || data);
                     }
                 }
 
@@ -433,21 +518,21 @@ if (
                         <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%] mb-2">
                             <span className="text-[#CC0000]">*</span> Name :
                         </label>
-                        <input ref={nameRef} type="text" name="name" value={formData.name} onChange={handleChange} required className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.name ? 'border border-[#CC0000]' : ''}`} />
+                        <input ref={nameRef} type="text" name="name" autoComplete="given-name" maxLength={150} value={formData.name} onChange={handleChange} required className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.name ? 'border border-[#CC0000]' : ''}`} />
                         {errors.name && <p className="text-[#CC0000] font-inter text-[10px] md:text-[12px] xl:text-[14px] mt-2">{errors.name}</p>}
                     </div>
                     <div className="w-full md:max-w-[451px] lg:max-w-[745px]">
                         <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%] mb-2">
                             <span className="text-[#CC0000]">*</span> Surname :
                         </label>
-                        <input ref={surnameRef} type="text" name="surname" value={formData.surname} onChange={handleChange} required className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.surname ? 'border border-[#CC0000]' : ''}`} />
+                        <input ref={surnameRef} type="text" name="surname" autoComplete="family-name" maxLength={150} value={formData.surname} onChange={handleChange} required className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.surname ? 'border border-[#CC0000]' : ''}`} />
                         {errors.surname && <p className="text-[#CC0000] font-inter text-[10px] md:text-[12px] xl:text-[14px] mt-2">{errors.surname}</p>}
                     </div>
                     <div className="w-full md:max-w-[451px] lg:max-w-[745px]">
                         <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%] mb-2">
                             <span className="text-[#CC0000]">*</span> Email :
                         </label>
-                        <input ref={emailRef} type="email" name="email" value={formData.email} onChange={handleChange} required className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.email ? 'border border-[#CC0000]' : ''}`} />
+                        <input ref={emailRef} type="email" name="email" autoComplete="email" value={formData.email} onChange={handleChange} required className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.email ? 'border border-[#CC0000]' : ''}`} />
                         {errors.email && <p className="text-[#CC0000] font-inter text-[10px] md:text-[12px] xl:text-[14px] mt-2">{errors.email}</p>}
                     </div>
                 </div>
@@ -458,10 +543,20 @@ if (
                         <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%] mb-2">
                             <span className="text-[#CC0000]">*</span> Address:
                         </label>
-                        <input ref={addressLine1Ref} name="addressLine1" value={formData.addressLine1} onChange={handleChange} className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none mb-4 md:mb-8 ${errors.addressLine1 ? 'border border-[#CC0000]' : ''}`} required />
-
-                        <input name="addressLine2" value={formData.addressLine2} onChange={handleChange} className="w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none" />
+                        <input ref={addressLine1Ref} name="addressLine1" autoComplete="street-address" maxLength={255} value={formData.addressLine1} onChange={handleChange} className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none mb-2 ${errors.addressLine1 ? 'border border-[#CC0000]' : ''}`} required />
                         {errors.addressLine1 && <p className="text-[#CC0000] font-inter text-[10px] md:text-[12px] xl:text-[14px] mt-2 mb-4">{errors.addressLine1}</p>}
+
+                        <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[18px] leading-[130%] mb-2">
+                            Apartment, floor (optional)
+                        </label>
+                        <input name="addressLine2" autoComplete="address-line2" maxLength={255} value={formData.addressLine2} onChange={handleChange} className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.addressLine2 ? 'border border-[#CC0000]' : ''}`} />
+                        {errors.addressLine2 && <p className="text-[#CC0000] font-inter text-[10px] md:text-[12px] xl:text-[14px] mt-2">{errors.addressLine2}</p>}
+
+                        <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[18px] leading-[130%] mb-2 mt-4">
+                            Door code (optional)
+                        </label>
+                        <input name="doorCode" maxLength={20} value={formData.doorCode} onChange={handleChange} className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.doorCode ? 'border border-[#CC0000]' : ''}`} />
+                        {errors.doorCode && <p className="text-[#CC0000] font-inter text-[10px] md:text-[12px] xl:text-[14px] mt-2">{errors.doorCode}</p>}
                     </div>
                 </div>
 
@@ -471,14 +566,14 @@ if (
                         <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%] mb-2">
                             <span className="text-[#CC0000]">*</span> Postal code:
                         </label>
-                        <input ref={postalCodeRef} type="text" name="postalCode" value={formData.postalCode} onChange={handleChange} required className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.postalCode ? 'border border-[#CC0000]' : ''}`} />
+                        <input ref={postalCodeRef} type="text" name="postalCode" autoComplete="postal-code" inputMode="numeric" maxLength={6} value={formData.postalCode} onChange={handleChange} required className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.postalCode ? 'border border-[#CC0000]' : ''}`} />
                         {errors.postalCode && <p className="text-[#CC0000] font-inter text-[10px] md:text-[12px] xl:text-[14px] mt-2">{errors.postalCode}</p>}
                     </div>
                     <div className="w-full md:max-w-[257px] lg:max-w-[424px]">
                         <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%] mb-2">
                             <span className="text-[#CC0000]">*</span> Town:
                         </label>
-                        <input ref={townRef} type="text" name="town" value={formData.town} onChange={handleChange} required className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.town ? 'border border-[#CC0000]' : ''}`} />
+                        <input ref={townRef} type="text" name="town" autoComplete="address-level2" maxLength={100} value={formData.town} onChange={handleChange} required className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.town ? 'border border-[#CC0000]' : ''}`} />
                         {errors.town && <p className="text-[#CC0000] font-inter text-[10px] md:text-[12px] xl:text-[14px] mt-2">{errors.town}</p>}
                     </div>
                 </div>
@@ -489,7 +584,7 @@ if (
                         <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%] mb-2">
                             <span className="text-[#CC0000]">*</span> Province
                         </label>
-                        <input name="province" value="Stockholm" disabled className="w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] text-[#808080] cursor-not-allowed" />
+                        <input name="province" value="Stockholm" readOnly className="w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] text-[#808080] cursor-not-allowed" />
                     </div>
                 </div>
 
@@ -499,14 +594,13 @@ if (
                         <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%] mb-2 whitespace-nowrap">
                             <span className="text-[#CC0000]">*</span> Prefix
                         </label>
-                        <input ref={prefixRef} name="prefix" value={formData.prefix} onChange={handleChange} required className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none text-center ${errors.prefix ? 'border border-[#CC0000]' : ''}`} />
-                        {errors.prefix && <p className="text-[#CC0000] font-inter text-[10px] md:text-[12px] xl:text-[14px] mt-2">{errors.prefix}</p>}
+                        <input name="prefix" value="+46" readOnly autoComplete="off" className="w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none text-center text-[#808080] cursor-not-allowed" />
                     </div>
                     <div className="w-full">
                         <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%] mb-2">
                             <span className="text-[#CC0000]">*</span> Phone
                         </label>
-                        <input ref={phoneRef} name="phone" value={formData.phone} onChange={handleChange} required className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.phone ? 'border border-[#CC0000]' : ''}`} />
+                        <input ref={phoneRef} type="tel" name="phone" autoComplete="tel" inputMode="numeric" value={formData.phone} onChange={handleChange} required className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.phone ? 'border border-[#CC0000]' : ''}`} />
                         {errors.phone && <p className="text-[#CC0000] font-inter text-[10px] md:text-[12px] xl:text-[14px] mt-2">{errors.phone}</p>}
                     </div>
                 </div>
@@ -533,6 +627,7 @@ if (
 <p className="text-right text-xs text-gray-600 mt-1">
     {formData.specialNotes.length}/500 characters
 </p>
+{errors.specialNotes && <p className="text-[#CC0000] font-inter text-[10px] md:text-[12px] xl:text-[14px] mt-2">{errors.specialNotes}</p>}
                 </div>
 
                 {/* Save Address Default Checkbox (Only for Logged-In Users) */}

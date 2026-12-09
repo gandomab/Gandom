@@ -21,7 +21,8 @@ const OrderSummary = () => {
     const isCartEmpty = !cart?.length;
     const hasScheduledDelivery = Boolean(scheduledDelivery?.date)
         && scheduledDelivery?.slotId !== null
-        && scheduledDelivery?.slotId !== undefined;
+        && scheduledDelivery?.slotId !== undefined
+        && scheduledDelivery?.slotId !== "";
 
     const handleClick = () => {
         navigate("/productsPage");
@@ -131,9 +132,9 @@ const OrderSummary = () => {
                     </button>
                     <div className="flex flex-col gap-3">
                         <button
-                            disabled={isCartEmpty}
+                            disabled={isCartEmpty || !hasScheduledDelivery}
                             className={`w-[110px] bg-[#E6B220] hover:opacity-90 transition text-[#F2EDE0] py-2 border border-transparent rounded-full font-inter font-semibold text-[10px] leading-[130%] ${
-                                isCartEmpty ? "cursor-not-allowed opacity-50" : ""
+                                isCartEmpty || !hasScheduledDelivery ? "cursor-not-allowed opacity-50" : ""
                             }`}
                             onClick={handleCheckout}
                         >
@@ -154,9 +155,9 @@ const OrderSummary = () => {
 
                 <div className="hidden md:flex flex-col items-center gap-4">
                     <button
-                        disabled={isCartEmpty}
+                        disabled={isCartEmpty || !hasScheduledDelivery}
                         className={`w-full bg-[#E6B220] hover:opacity-90 transition text-[#F2EDE0] py-4 rounded-2xl font-inter font-semibold md:text-[20px] lg:text-[36px] leading-[130%] ${
-                            isCartEmpty ? "cursor-not-allowed opacity-50" : ""
+                            isCartEmpty || !hasScheduledDelivery ? "cursor-not-allowed opacity-50" : ""
                         }`}
                         onClick={handleCheckout}
                     >
