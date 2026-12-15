@@ -1,9 +1,16 @@
 import React, { useState } from "react";
+import { Navigate } from "react-router-dom";
+import { useUser } from "../../contexts/UserContext";
 import RegisterHeroSection from "../../components/RegisterHeroSection/RegisterHeroSection";
 import RegisterForm from "../../components/RegisterFormSection/RegisterForm";
 
 
 const RegisterPage = () => {
+    const { user } = useUser();
+
+    if (user || localStorage.getItem('accessToken')) {
+        return <Navigate to="/" replace />;
+    }
 
     return (
         <div className="w-full">

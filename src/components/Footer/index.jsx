@@ -1,13 +1,15 @@
 import { Link } from "react-router-dom";
-import logowhitegandom from "../../assets/Images/6.Footer/Logowhite.png";
-import background from "../../assets/Images/6.Footer/Slide9.png";
+import logowhitegandom from "../../assets/Images/6.Footer/Logowhite.webp";
+import background from "../../assets/Images/6.Footer/Slide9.webp";
 import { FaSquareInstagram } from "react-icons/fa6";
 import { FaFacebookSquare } from "react-icons/fa";
 import { FaLinkedin } from "react-icons/fa6";
 import { FiPhoneForwarded } from "react-icons/fi";
 import { BsEnvelope } from "react-icons/bs";
+import { useLanguage } from "../../contexts/LanguageContext";
 
 const Footer = () => {
+  const { t } = useLanguage();
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -59,29 +61,29 @@ const Footer = () => {
           {/* Pages */}
           <div className="space-y-2 md:mt-[100px] lg:mt-[141px] lg:pl-12">
             <h3 className="font-inter font-bold leading-[150%] tracking-[-1.9%] text-[8px] md:text-[13px] lg:text-[24px] whitespace-nowrap">
-              Pages
+              {t.pages}
             </h3>
             <ul className="space-y-1 font-inter font-normal leading-[150%] tracking-[-1.9%] text-[8px] md:text-[13px] lg:text-[20px]">
-              <li><Link to="/" onClick={scrollToTop} className="hover:underline">Home</Link></li>
-              <li><Link to="/productsPage" onClick={scrollToTop} className="hover:underline">Dishes</Link></li>
-              <li><Link to="/about-us" onClick={scrollToTop} className="hover:underline">About Us</Link></li>
-              <li><Link to="/gym" onClick={scrollToTop} className="hover:underline">Gym</Link></li>
-              <li><Link to="/events" onClick={scrollToTop} className="hover:underline">Events</Link></li>
-              <li><Link to="/subscription" onClick={scrollToTop} className="hover:underline">Subscription</Link></li>
+              <li><Link to="/" onClick={scrollToTop} className="hover:underline">{t.home}</Link></li>
+              <li><Link to="/productsPage" onClick={scrollToTop} className="hover:underline">{t.dishes}</Link></li>
+              <li><Link to="/about-us" onClick={scrollToTop} className="hover:underline">{t.aboutUs}</Link></li>
+              <li><Link to="/gym" onClick={scrollToTop} className="hover:underline">{t.gym}</Link></li>
+              <li><Link to="/events" onClick={scrollToTop} className="hover:underline">{t.events}</Link></li>
+              <li><Link to="/subscription" onClick={scrollToTop} className="hover:underline">{t.subscription}</Link></li>
             </ul>
           </div>
 
           {/* Utility Pages */}
           <div className="space-y-1 md:mt-[100px] lg:mt-[141px]">
             <h3 className="font-inter font-bold leading-[150%] tracking-[-1.9%] text-[8px] md:text-[13px] lg:text-[24px] whitespace-nowrap">
-              Utility Pages
+              {t.utilityPages}
             </h3>
             <ul className="space-y-1 font-inter font-normal leading-[150%] tracking-[-1.9%] text-[8px] md:text-[13px] lg:text-[20px]">
-              <li><Link to="/pay" onClick={scrollToTop} className="hover:underline">Pay</Link></li>
-              <li><Link to="/your-cart" onClick={scrollToTop} className="hover:underline">Your Cart</Link></li>
-              <li><Link to="/login" onClick={scrollToTop} className="hover:underline">Login</Link></li>
-              <li><Link to="/your-cart" onClick={scrollToTop} className="hover:underline">Calendar</Link></li>
-              <li><Link to="/register" onClick={scrollToTop} className="hover:underline">Register</Link></li>
+              <li><Link to="/pay" onClick={scrollToTop} className="hover:underline">{t.pay}</Link></li>
+              <li><Link to="/your-cart" onClick={scrollToTop} className="hover:underline">{t.yourCart}</Link></li>
+              <li><Link to="/login" onClick={scrollToTop} className="hover:underline">{t.login}</Link></li>
+              <li><Link to="/your-cart" onClick={scrollToTop} className="hover:underline">{t.calendar}</Link></li>
+              <li><Link to="/register" onClick={scrollToTop} className="hover:underline">{t.register}</Link></li>
             </ul>
           </div>
 
@@ -89,11 +91,11 @@ const Footer = () => {
           <div className="space-y-5 md:space-y-8 lg:space-y-10 md:mt-[100px] lg:mt-[141px]">
             <div className="flex flex-col">
               <h3 className="font-inter font-bold leading-[150%] tracking-[-1.9%] text-[8px] md:text-[13px] lg:text-[24px] mb-3 whitespace-nowrap">
-                Follow Us On..
+                {t.followUs}
               </h3>
               <div className="flex flex-row md:flex-col gap-2 md:gap-1">
                 <a
-                  href="https://www.instagram.com/"
+                  href="https://www.instagram.com/gandom.tastefusion/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 hover:underline"
@@ -102,7 +104,7 @@ const Footer = () => {
                   <p className="hidden md:block md:text-[13px] lg:text-[20px]">Instagram</p>
                 </a>
                 <a
-                  href="https://www.facebook.com/"
+                  href="https://www.facebook.com/gandom.tastefusion/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 hover:underline"
@@ -111,7 +113,7 @@ const Footer = () => {
                   <p className="hidden md:block md:text-[13px] lg:text-[20px]">Facebook</p>
                 </a>
                 <a
-                  href="https://www.linkedin.com/"
+                  href="https://www.linkedin.com/company/gandom/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 hover:underline"
@@ -141,9 +143,24 @@ const Footer = () => {
 
         </div>
 
-        {/* Copyright */}
-        <div className="text-center pt-6  ">
-          <p className="font-inter font-normal leading-[150%] tracking-[-1.9%] text-[8px] md:text-[11px] lg:text-[14px]">Copyright © 2026 Company Gandom. All Rights Reserved.</p>
+        {/* Legal Links & Copyright */}
+        <div className="text-center pt-8 space-y-2">
+          <div className="flex flex-wrap justify-center items-center gap-3 md:gap-6 font-inter font-normal text-[10px] md:text-[12px] lg:text-[14px]">
+            <Link to="/terms" onClick={scrollToTop} className="hover:underline">
+              Terms &amp; Conditions
+            </Link>
+            <span>|</span>
+            <Link to="/privacy" onClick={scrollToTop} className="hover:underline">
+              Privacy Policy
+            </Link>
+            <span>|</span>
+            <Link to="/cookies" onClick={scrollToTop} className="hover:underline">
+              Cookie Policy
+            </Link>
+          </div>
+          <p className="font-inter font-normal leading-[150%] tracking-[-1.9%] text-[8px] md:text-[11px] lg:text-[14px]">
+            Copyright © 2026 Company Gandom. All Rights Reserved.
+          </p>
         </div>
       </div>
     </footer>

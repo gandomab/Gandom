@@ -1,5 +1,5 @@
 import React from "react";
-import coverImage from "../../assets/Images/10.Login Page/LoginHeroImg.png";
+import coverImage from "../../assets/Images/10.Login Page/LoginHeroImg.webp";
 const LoginHeroSection = () => {
     return (
         <section className="w-full flex h-[208px] md:h-[326px] lg:h-[474px]">

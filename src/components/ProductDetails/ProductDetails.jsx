@@ -1,7 +1,9 @@
 
 import React from "react";
+import { useLanguage } from "../../contexts/LanguageContext";
 
 const ProductDetails = ({ product }) => {
+    const { translate } = useLanguage();
     if (!product) return null;
 
     // Split the description into lines
@@ -40,8 +42,24 @@ const ProductDetails = ({ product }) => {
             : [];
 
     // Nutrition information from Django API
+
     const nutrition = product.nutrition;
 
+    const formatNutritionValue = (value, unit) => {
+        if (value === null || value === undefined || value === "") return "";
+        const strVal = String(value).trim();
+        if (!strVal || !unit) return strVal;
+
+        const escapedUnit = unit.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const trailingUnitRegex = new RegExp(`\\s*${escapedUnit}$`, "i");
+
+        if (trailingUnitRegex.test(strVal)) {
+            return strVal.replace(trailingUnitRegex, ` ${unit}`);
+        }
+
+        return `${strVal} ${unit}`;
+    };
+    
     const nutritionItems = nutrition
     ? [
         { name: "Calories", value: nutrition.calories, unit: "kcal", notes: nutrition.calories_notes },
@@ -51,9 +69,13 @@ const ProductDetails = ({ product }) => {
         { name: "Fiber", value: nutrition.fiber, unit: "g", notes: nutrition.fiber_notes },
         { name: "Sugars", value: nutrition.sugars, unit: "g", notes: nutrition.sugars_notes },
         { name: "Sodium", value: nutrition.sodium, unit: "mg", notes: nutrition.sodium_notes },
-    ].filter((item) => item.value != null && item.value !== "")
+    ]
+        .filter((item) => item.value != null && item.value !== "")
+        .map((item) => ({
+            ...item,
+            formattedValue: formatNutritionValue(item.value, item.unit),
+        }))
     : [];
-
     return (
         <section className="w-full flex flex-col items-center mt-2 md:mt-6 xl:mt-12 mb-12 px-8 md:px-12">
             <div className="w-full space-y-6">
@@ -71,7 +93,7 @@ const ProductDetails = ({ product }) => {
                             key={index}
                             className="font-inter text-[12px] md:text-[18px] xl:text-[20px] leading-[130%]"
                         >
-                            {line}
+                            {translate(line)}
                         </p>
                     ))}
                 </div>
@@ -80,7 +102,7 @@ const ProductDetails = ({ product }) => {
                 {ingredients.length > 0 && (
                     <div className="space-y-2">
                         <h4 className="font-inter font-bold text-[14px] md:text-[18px] xl:text-[20px]">
-                            Ingredients
+                            {translate("Ingredients")}
                         </h4>
 
                         <p className="font-inter text-[12px] md:text-[18px] xl:text-[20px] leading-[130%]">
@@ -88,9 +110,9 @@ const ProductDetails = ({ product }) => {
                                 <React.Fragment key={item.id}>
                                     {index > 0 && ", "}
                                     {item.is_allergen ? (
-                                        <strong>{item.name.toUpperCase()}</strong>
+                                        <strong>                                        {translate(item.name).toUpperCase()}</strong>
                                     ) : (
-                                        item.name
+                                        translate(item.name)
                                     )}
                                 </React.Fragment>
                             ))}
@@ -102,7 +124,7 @@ const ProductDetails = ({ product }) => {
                 {additionalInfo.length > 0 && (
                     <div className="space-y-2">
                         <h4 className="font-inter font-bold text-[14px] md:text-[18px] xl:text-[20px]">
-                            Additional Information
+                            {translate("Additional Information")}
                         </h4>
 
                         <ul className="list-disc pl-6 space-y-1">
@@ -111,7 +133,7 @@ const ProductDetails = ({ product }) => {
                                     key={index}
                                     className="font-inter text-[12px] md:text-[18px] xl:text-[20px] leading-[130%]"
                                 >
-                                    {item.replace(/^-\s*/, "")}
+                                    {translate(item.replace(/^-\s*/, ""))}
                                 </li>
                             ))}
                         </ul>
@@ -123,22 +145,22 @@ const ProductDetails = ({ product }) => {
 {nutritionItems.length > 0 && (
     <div className="pt-2 md:pt-4 space-y-6">
         <h3 className="font-inter text-[14px] md:text-[20px] xl:text-[32px] font-bold">
-            Nutritional Information
+            {translate("Nutritional Information")}
         </h3>
 
         <div className="w-full max-w-[900px]">
             {/* Column headings */}
             <div className="grid grid-cols-3 gap-3 py-3 border-b-2 border-gray-300">
                 <span className="font-inter text-sm md:text-base font-bold">
-                    Nutrient
+                    {translate("Nutrient")}
                 </span>
 
                 <span className="font-inter text-sm md:text-base font-bold">
-                    Amount
+                    {translate("Amount")}
                 </span>
 
                 <span className="font-inter text-sm md:text-base font-bold">
-                    Notes
+                    {translate("Notes")}
                 </span>
             </div>
 
@@ -149,12 +171,12 @@ const ProductDetails = ({ product }) => {
                     className="grid grid-cols-3 gap-3 items-center py-3 border-b border-gray-200"
                 >
                     <span className="font-inter text-sm md:text-base font-medium">
-                        {item.name}
+                        {translate(item.name)}
                     </span>
 
                     <span className="font-inter text-sm md:text-base">
-                        {item.value} {item.unit}
-                    </span>
+    {item.formattedValue || formatNutritionValue(item.value, item.unit)}
+</span>
 
                     <span className="font-inter text-sm md:text-base text-gray-600">
                         {item.notes || "—"}

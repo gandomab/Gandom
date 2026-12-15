@@ -21,8 +21,11 @@ const RegisterForm = () => {
         postalCode: '',
         town: '',
         province: 'Stockholm',
-        prefix: '',
+        prefix: '+46',
         phone: '',
+        whatsappPrefix: '+46',
+        whatsappNumber: '',
+        sameAsMobile: false,
         specialNotes: '',
         receivePromotions: null
     });
@@ -81,10 +84,24 @@ const RegisterForm = () => {
         }
 
         if (!formData.addressLine1.trim()) newErrors.addressLine1 = "Address is required";
-        if (!formData.postalCode.trim()) newErrors.postalCode = "Postal code is required";
+        if (!formData.postalCode.trim()) {
+            newErrors.postalCode = "Postal code is required";
+        } else if (!/^\d{5}$/.test(formData.postalCode.replace(/\s/g, ""))) {
+            newErrors.postalCode = "Please enter a valid Swedish postal code.";
+        }
         if (!formData.town.trim()) newErrors.town = "Town is required";
-        if (!formData.prefix.trim()) newErrors.prefix = "Prefix is required";
-        if (!formData.phone.trim()) newErrors.phone = "Phone is required";
+        if (!formData.phone.trim()) {
+            newErrors.phone = "Phone number is required";
+        } else if (!/^(?:0?7[0-9]{8})$/.test(formData.phone.replace(/\s/g, ""))) {
+            newErrors.phone = "Please enter a valid Swedish mobile number.";
+        }
+
+        const combinedWhatsapp = formData.whatsappNumber.trim()
+            ? `${formData.whatsappPrefix.trim()}${formData.whatsappNumber.trim().replace(/^0+/, '')}`.replace(/[\s()-]/g, '')
+            : '';
+        if (combinedWhatsapp && !/^\+[1-9]\d{7,14}$/.test(combinedWhatsapp)) {
+            newErrors.whatsappNumber = "Enter a valid WhatsApp number (e.g. +46 701234567, 8–15 digits).";
+        }
 
         if (!formData.receivePromotions) {
             newErrors.receivePromotions = "Please select whether you want to receive promotions and news.";
@@ -121,8 +138,9 @@ const RegisterForm = () => {
             confirm_password: formData.confirmPassword,
             first_name: formData.name,
             last_name: formData.surname,
-            phone_prefix: formData.prefix,
-            phone: formData.phone,
+            phone_prefix: "+46",
+            phone: formData.phone.replace(/\s/g, "").replace(/^0/, ""),
+            whatsapp_number: combinedWhatsapp,
             receive_promotions: formData.receivePromotions === 'yes',
             address: {
                 house_name: formData.addressLine2 || "",
@@ -161,6 +179,27 @@ const RegisterForm = () => {
                     fieldErrors.submit = data.detail || data.message || "Registration failed. Please check details and try again.";
                 }
                 setErrors(fieldErrors);
+
+                const refs = [
+                    [fieldErrors.name, nameRef],
+                    [fieldErrors.surname, surnameRef],
+                    [fieldErrors.email, emailRef],
+                    [fieldErrors.password, passwordRef],
+                    [fieldErrors.confirmPassword, confirmPasswordRef],
+                    [fieldErrors.phone, phoneRef],
+                    [fieldErrors.prefix, prefixRef],
+                ];
+
+                for (const [error, ref] of refs) {
+                    if (error && ref.current) {
+                        ref.current.scrollIntoView({
+                            behavior: "smooth",
+                            block: "center"
+                        });
+                        ref.current.focus();
+                        break;
+                    }
+                }
             } else {
                 setErrors({ submit: "Registration failed. Please check details and try again." });
             }
@@ -230,7 +269,7 @@ const RegisterForm = () => {
                     </div>
                     <div className="w-full md:max-w-[257px] lg:max-w-[326px]">
                         <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%] mb-2">
-                            <span className="text-[#CC0000]">*</span> confirm password
+                            <span className="text-[#CC0000]">*</span> Confirm Password
                         </label>
                         <div className="relative w-full">
                             <input
@@ -288,17 +327,63 @@ const RegisterForm = () => {
                         <input name="province" value="Stockholm" disabled className="w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none text-[#808080] cursor-not-allowed" />
                     </div>
                     <div className="w-full flex gap-3">
-                        <div className="w-[60px] md:w-[70px] shrink-0">
-                            <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%] mb-2">Prefix</label>
-                            <input ref={prefixRef} name="prefix" onChange={handleChange} className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none text-center ${errors.prefix ? 'border border-[#CC0000]' : ''}`} />
+                        <div className="w-[75px] md:w-[85px] shrink-0">
+                             <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%] mb-2">
+                                 <span className="text-[#CC0000]">*</span> Prefix
+                             </label>                           
+                             <input ref={prefixRef} name="prefix" onChange={handleChange} value="+46" readOnly className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none text-center ${errors.prefix ? 'border border-[#CC0000]' : ''}`} />
                             {errors.prefix && <p className="text-[#CC0000] font-inter text-[10px] md:text-[12px] xl:text-[14px] mt-2">{errors.prefix}</p>}
                         </div>
                         <div className="w-full">
-                            <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%] mb-2">Phone</label>
-                            <input ref={phoneRef} name="phone" onChange={handleChange} className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.phone ? 'border border-[#CC0000]' : ''}`} />
+                            <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%] mb-2">
+                                <span className="text-[#CC0000]">*</span> Phone
+                            </label>       
+                            <input ref={phoneRef} name="phone" value={formData.phone} onChange={handleChange} className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.phone ? 'border border-[#CC0000]' : ''}`} />
                             {errors.phone && <p className="text-[#CC0000] font-inter text-[10px] md:text-[12px] xl:text-[14px] mt-2">{errors.phone}</p>}
                         </div>
                     </div>
+                </div>
+
+                {/* WhatsApp Number */}
+                <div className="max-w-3xl">
+                    <div className="flex items-center justify-between mb-2">
+                        <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%]">
+                            WhatsApp number
+                        </label>
+                        <label className="flex items-center gap-2 font-inter text-[10px] md:text-[14px] xl:text-[18px] cursor-pointer">
+                            <input
+                                type="checkbox"
+                                checked={formData.sameAsMobile}
+                                onChange={(e) => {
+                                    const checked = e.target.checked;
+                                    setFormData((prev) => ({
+                                        ...prev,
+                                        sameAsMobile: checked,
+                                        whatsappPrefix: checked ? '+46' : prev.whatsappPrefix,
+                                        whatsappNumber: checked ? prev.phone.replace(/\s/g, '').replace(/^0/, '') : prev.whatsappNumber,
+                                    }));
+                                }}
+                            />
+                            Same as mobile
+                        </label>
+                    </div>
+                    <div className="flex gap-3">
+                        <input
+                            name="whatsappPrefix"
+                            value={formData.whatsappPrefix}
+                            onChange={handleChange}
+                            placeholder="+46"
+                            className="w-24 md:w-28 h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none"
+                        />
+                        <input
+                            name="whatsappNumber"
+                            value={formData.whatsappNumber}
+                            onChange={handleChange}
+                            placeholder="701234567"
+                            className={`flex-1 h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.whatsappNumber ? 'border border-[#CC0000]' : ''}`}
+                        />
+                    </div>
+                    {errors.whatsappNumber && <p className="text-[#CC0000] font-inter text-[10px] md:text-[12px] xl:text-[14px] mt-2">{errors.whatsappNumber}</p>}
                 </div>
 
                 {/* Stockholm Availability Notice */}

@@ -1,4 +1,4 @@
-import coverImage from "../../assets/Images/5.Delivery/_Cover Delivery.png";
+import coverImage from "../../assets/Images/5.Delivery/_Cover Delivery.webp";
 
 const PayPageHeroSection = () => {
     return (
