@@ -133,6 +133,7 @@ setFormData({
     email: user?.email || guestContact?.email || '',
     addressLine1: '',
     addressLine2: '',
+    doorCode: '',
     postalCode: '',
     town: '',
     province: 'Stockholm',
@@ -273,18 +274,18 @@ if (
         if (formData.addressLine1.trim().length > 255) {
             newErrors.addressLine1 = "Address must be 255 characters or fewer.";
         }
-        if (formData.addressLine2.trim().length > 255) {
+        if ((formData.addressLine2 || '').trim().length > 255){
             newErrors.addressLine2 = "Apartment or floor must be 255 characters or fewer.";
         }
-        if (formData.doorCode.trim().length > 20) {
+        if ((formData.doorCode || '').trim().length > 20) {
             newErrors.doorCode = "Door code must be 20 characters or fewer.";
         }
-        if (formData.town.trim().length > 100) {
+        if ((formData.town || '').trim().length > 100) {
             newErrors.town = "Town must be 100 characters or fewer.";
         } else if (formData.town.trim() && !/\p{L}/u.test(formData.town.trim())) {
             newErrors.town = "Please enter a valid town.";
         }
-        if (formData.specialNotes.length > 500) {
+        if ((formData.specialNotes || '').length > 500) {
             newErrors.specialNotes = "Maximum 500 characters.";
         }
 
@@ -369,13 +370,13 @@ if (
         try {
 
             const addressObj = {
-                ...(formData.addressLine2.trim() ? { house_name: formData.addressLine2.trim() } : {}),
-                ...(formData.doorCode.trim() ? { door_code: formData.doorCode.trim() } : {}),
+                ...((formData.addressLine2 || '').trim() ? { house_name: (formData.addressLine2 || '').trim() } : {}),
+                ...((formData.doorCode || '').trim() ? { door_code: (formData.doorCode || '').trim() } : {}),
                 street_address: formData.addressLine1.trim(),
                 town: formData.town.trim(),
                 province: "Stockholm",
                 postal_code: normalizedPostalCode,
-                additional_notes: formData.specialNotes.trim()
+                additional_notes: (formData.specialNotes || '').trim()
             };
 
             if (user && saveAddressDefault && !addressIsEmpty) {
