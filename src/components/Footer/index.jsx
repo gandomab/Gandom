@@ -113,7 +113,7 @@ const Footer = () => {
                   <p className="hidden md:block md:text-[13px] lg:text-[20px]">Facebook</p>
                 </a>
                 <a
-                  href="https://www.linkedin.com/"
+                  href="https://www.linkedin.com/company/gandom/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 hover:underline"
