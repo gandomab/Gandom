@@ -23,6 +23,9 @@ const RegisterForm = () => {
         province: 'Stockholm',
         prefix: '+46',
         phone: '',
+        whatsappPrefix: '+46',
+        whatsappNumber: '',
+        sameAsMobile: false,
         specialNotes: '',
         receivePromotions: null
     });
@@ -93,6 +96,13 @@ const RegisterForm = () => {
             newErrors.phone = "Please enter a valid Swedish mobile number.";
         }
 
+        const combinedWhatsapp = formData.whatsappNumber.trim()
+            ? `${formData.whatsappPrefix.trim()}${formData.whatsappNumber.trim().replace(/^0+/, '')}`.replace(/[\s()-]/g, '')
+            : '';
+        if (combinedWhatsapp && !/^\+[1-9]\d{7,14}$/.test(combinedWhatsapp)) {
+            newErrors.whatsappNumber = "Enter a valid WhatsApp number (e.g. +46 701234567, 8–15 digits).";
+        }
+
         if (!formData.receivePromotions) {
             newErrors.receivePromotions = "Please select whether you want to receive promotions and news.";
         }
@@ -130,6 +140,7 @@ const RegisterForm = () => {
             last_name: formData.surname,
             phone_prefix: "+46",
             phone: formData.phone.replace(/\s/g, "").replace(/^0/, ""),
+            whatsapp_number: combinedWhatsapp,
             receive_promotions: formData.receivePromotions === 'yes',
             address: {
                 house_name: formData.addressLine2 || "",
@@ -327,10 +338,52 @@ const RegisterForm = () => {
                             <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%] mb-2">
                                 <span className="text-[#CC0000]">*</span> Phone
                             </label>       
-                            <input ref={phoneRef} name="phone" onChange={handleChange} className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.phone ? 'border border-[#CC0000]' : ''}`} />
+                            <input ref={phoneRef} name="phone" value={formData.phone} onChange={handleChange} className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.phone ? 'border border-[#CC0000]' : ''}`} />
                             {errors.phone && <p className="text-[#CC0000] font-inter text-[10px] md:text-[12px] xl:text-[14px] mt-2">{errors.phone}</p>}
                         </div>
                     </div>
+                </div>
+
+                {/* WhatsApp Number */}
+                <div className="max-w-3xl">
+                    <div className="flex items-center justify-between mb-2">
+                        <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%]">
+                            WhatsApp number
+                        </label>
+                        <label className="flex items-center gap-2 font-inter text-[10px] md:text-[14px] xl:text-[18px] cursor-pointer">
+                            <input
+                                type="checkbox"
+                                checked={formData.sameAsMobile}
+                                onChange={(e) => {
+                                    const checked = e.target.checked;
+                                    setFormData((prev) => ({
+                                        ...prev,
+                                        sameAsMobile: checked,
+                                        whatsappPrefix: checked ? '+46' : prev.whatsappPrefix,
+                                        whatsappNumber: checked ? prev.phone.replace(/\s/g, '').replace(/^0/, '') : prev.whatsappNumber,
+                                    }));
+                                }}
+                            />
+                            Same as mobile
+                        </label>
+                    </div>
+                    <div className="flex gap-3">
+                        <input
+                            name="whatsappPrefix"
+                            value={formData.whatsappPrefix}
+                            onChange={handleChange}
+                            placeholder="+46"
+                            className="w-24 md:w-28 h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none"
+                        />
+                        <input
+                            name="whatsappNumber"
+                            value={formData.whatsappNumber}
+                            onChange={handleChange}
+                            placeholder="701234567"
+                            className={`flex-1 h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.whatsappNumber ? 'border border-[#CC0000]' : ''}`}
+                        />
+                    </div>
+                    {errors.whatsappNumber && <p className="text-[#CC0000] font-inter text-[10px] md:text-[12px] xl:text-[14px] mt-2">{errors.whatsappNumber}</p>}
                 </div>
 
                 {/* Stockholm Availability Notice */}

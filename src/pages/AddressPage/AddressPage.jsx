@@ -62,6 +62,9 @@ const AddressPage = () => {
         province: 'Stockholm',
         prefix: '+46',
         phone: '',
+        whatsappPrefix: '+46',
+        whatsappNumber: '',
+        sameAsMobile: false,
         specialNotes: '',
     });
     const ADDRESS_FORM_STORAGE_KEY = user
@@ -92,7 +95,7 @@ const AddressPage = () => {
     useEffect(() => {
     setHasRestoredForm(false);
 
-const savedFormData = sessionStorage.getItem(ADDRESS_FORM_STORAGE_KEY);
+const savedFormData = localStorage.getItem(ADDRESS_FORM_STORAGE_KEY);
 
 const savedGuestContact = !user
     ? localStorage.getItem(GUEST_CONTACT_STORAGE_KEY)
@@ -310,6 +313,13 @@ if (
             newErrors.phone = "Please enter a valid Swedish mobile number.";
         }
 
+        const combinedWhatsapp = (formData.whatsappNumber || '').trim()
+            ? `${(formData.whatsappPrefix || '+46').trim()}${(formData.whatsappNumber || '').trim().replace(/^0+/, '')}`.replace(/[\s()-]/g, '')
+            : '';
+        if (combinedWhatsapp && !/^\+[1-9]\d{7,14}$/.test(combinedWhatsapp)) {
+            newErrors.whatsappNumber = "Enter a valid WhatsApp number (e.g. +46 701234567, 8–15 digits).";
+        }
+
         const normalizedPostalCode = formData.postalCode.trim().replace(/\s/g, '');
         if (!formData.postalCode.trim()) {
             newErrors.postalCode = "Postal code is required";
@@ -376,6 +386,9 @@ if (
                 town: formData.town.trim(),
                 province: "Stockholm",
                 postal_code: normalizedPostalCode,
+                whatsapp_number: (formData.whatsappNumber || '').trim()
+                    ? `${(formData.whatsappPrefix || '+46').trim()}${(formData.whatsappNumber || '').trim().replace(/^0+/, '')}`.replace(/[\s()-]/g, '')
+                    : '',
                 additional_notes: (formData.specialNotes || '').trim()
             };
 
@@ -402,7 +415,8 @@ if (
                     first_name: formData.name.trim(),
                     last_name: formData.surname.trim(),
                     email: formData.email.trim().toLowerCase(),
-                    phone: normalizeSwedishMobile(formData.phone)
+                    phone: normalizeSwedishMobile(formData.phone),
+                    whatsapp_number: combinedWhatsapp
                 };
                 orderPayload.address = addressObj;
             } else {
@@ -655,6 +669,49 @@ if (
                         </label>
                         <input ref={phoneRef} type="tel" name="phone" autoComplete="tel" inputMode="numeric" value={formData.phone} onChange={handleChange} required className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.phone ? 'border border-[#CC0000]' : ''}`} />
                         {errors.phone && <p className="text-[#CC0000] font-inter text-[10px] md:text-[12px] xl:text-[14px] mt-2">{errors.phone}</p>}
+                    </div>
+
+                    {/* WhatsApp Number */}
+                    <div className="mb-4 md:mb-6">
+                        <div className="flex items-center justify-between mb-2">
+                            <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%]">
+                                WhatsApp number
+                            </label>
+                            <label className="flex items-center gap-2 font-inter text-[10px] md:text-[14px] xl:text-[18px] cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={Boolean(formData.sameAsMobile)}
+                                    onChange={(e) => {
+                                        const checked = e.target.checked;
+                                        setFormData((prev) => ({
+                                            ...prev,
+                                            sameAsMobile: checked,
+                                            whatsappPrefix: checked ? '+46' : prev.whatsappPrefix,
+                                            whatsappNumber: checked ? (prev.phone || '').replace(/\s/g, '').replace(/^0/, '') : prev.whatsappNumber,
+                                        }));
+                                    }}
+                                />
+                                Same as mobile
+                            </label>
+                        </div>
+                        <div className="flex gap-3">
+                            <input
+                                name="whatsappPrefix"
+                                value={formData.whatsappPrefix || '+46'}
+                                onChange={handleChange}
+                                placeholder="+46"
+                                className="w-24 md:w-28 h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none"
+                            />
+                            <input
+                                type="tel"
+                                name="whatsappNumber"
+                                value={formData.whatsappNumber || ''}
+                                onChange={handleChange}
+                                placeholder="701234567"
+                                className={`flex-1 h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.whatsappNumber ? 'border border-[#CC0000]' : ''}`}
+                            />
+                        </div>
+                        {errors.whatsappNumber && <p className="text-[#CC0000] font-inter text-[10px] md:text-[12px] xl:text-[14px] mt-2">{errors.whatsappNumber}</p>}
                     </div>
                 </div>
 

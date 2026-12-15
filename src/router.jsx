@@ -18,6 +18,7 @@ import ProductDetailPage from "./pages/ProductDetailPage/page.jsx";
 import SubscribeSection from "./components/SubscribeSection/SubscribeSection.jsx";
 import HomeIconSection from "./components/HomeIconSection/HomeIconSection.jsx";
 import LoginPage from "./pages/LoginPage/LoginPage.jsx";
+import ResetPasswordPage from "./pages/ResetPasswordPage/ResetPasswordPage.jsx";
 import RegisterPage from "./pages/RegisterPage/RegisterPage.jsx";
 import AddressPage from "./pages/AddressPage/AddressPage.jsx";
 import SubscriptionPage from "./pages/SubscriptionPage/SubscriptionPage.jsx";
@@ -60,6 +61,7 @@ export const router = createBrowserRouter([
       { path: "gym", element: <GymPage /> },
       { path: "subscription", element: <SubscriptionPage /> },
       { path: "login", element: <LoginPage /> },
+      { path: "reset-password", element: <ResetPasswordPage /> },
       { path: "register", element: <RegisterPage /> },
       { path: "address", element: <AddressPage /> },
       { path: "*", element: <NotFoundPage /> },
