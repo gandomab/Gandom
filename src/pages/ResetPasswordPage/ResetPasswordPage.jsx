@@ -46,6 +46,7 @@ const ResetPasswordPage = () => {
             const data = err.response?.data;
             setError(
                 data?.error ||
+                data?.non_field_errors?.[0] ||
                 data?.confirm_password?.[0] ||
                 data?.new_password?.[0] ||
                 'Invalid or expired reset link.'

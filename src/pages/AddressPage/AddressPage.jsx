@@ -197,9 +197,25 @@ setFormData({
                         surname: user.last_name || "",
                         email: user.email || "",
                         phone: getNationalPhoneDisplay(user.phone || ""),
-                        prefix: "+46"
+                        prefix: "+46",
+                        ...(user.whatsapp_number
+                            ? user.whatsapp_number.startsWith("+46")
+                                ? { whatsappPrefix: "+46", whatsappNumber: user.whatsapp_number.slice(3) }
+                                : { whatsappPrefix: "+", whatsappNumber: user.whatsapp_number.replace(/^\+/, "") }
+                            : {})
                     };
                 });
+            } else if (user.whatsapp_number) {
+                setFormData(prev => (
+                    prev.whatsappNumber
+                        ? prev
+                        : {
+                            ...prev,
+                            ...(user.whatsapp_number.startsWith("+46")
+                                ? { whatsappPrefix: "+46", whatsappNumber: user.whatsapp_number.slice(3) }
+                                : { whatsappPrefix: "+", whatsappNumber: user.whatsapp_number.replace(/^\+/, "") })
+                        }
+                ));
             }
 
             const fetchSavedAddress = async () => {
@@ -223,6 +239,11 @@ if (
                             province: savedAddress.province
                                 ? savedAddress.province.charAt(0).toUpperCase() + savedAddress.province.slice(1)
                                 : "Stockholm",
+                            ...(savedAddress.whatsapp_number
+                                ? savedAddress.whatsapp_number.startsWith("+46")
+                                    ? { whatsappPrefix: "+46", whatsappNumber: savedAddress.whatsapp_number.slice(3) }
+                                    : { whatsappPrefix: "+", whatsappNumber: savedAddress.whatsapp_number.replace(/^\+/, "") }
+                                : {}),
                             specialNotes: savedAddress.additional_notes || ""
                         }));
                     }
