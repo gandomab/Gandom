@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import apiClient from '../../services/api';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 const ResetPasswordPage = () => {
+    const { translate } = useLanguage();
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
     const uid = searchParams.get('uid') || '';
@@ -60,13 +62,13 @@ const ResetPasswordPage = () => {
         <div className="min-h-[70vh] flex items-center justify-center py-12 px-6">
             <div className="max-w-md w-full">
                 <h1 className="font-inter font-bold text-[#000000] text-[24px] md:text-[32px] mb-6">
-                    Reset Password
+                    {translate('Reset Password')}
                 </h1>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div>
                         <label className="block mb-2 font-inter text-[14px] md:text-[16px]">
-                            New Password
+                            {translate('New Password')}
                         </label>
                         <input
                             type="password"
@@ -78,7 +80,7 @@ const ResetPasswordPage = () => {
 
                     <div>
                         <label className="block mb-2 font-inter text-[14px] md:text-[16px]">
-                            Confirm New Password
+                            {translate('Confirm New Password')}
                         </label>
                         <input
                             type="password"
@@ -88,15 +90,15 @@ const ResetPasswordPage = () => {
                         />
                     </div>
 
-                    {error && <p className="text-[#CC0000] font-inter text-[14px]">{error}</p>}
-                    {message && <p className="text-green-700 font-inter text-[14px]">{message}</p>}
+                    {error && <p className="text-[#CC0000] font-inter text-[14px]">{translate(error)}</p>}
+                    {message && <p className="text-green-700 font-inter text-[14px]">{translate(message)}</p>}
 
                     <button
                         type="submit"
                         disabled={isSubmitting}
                         className={`bg-[#E6B220] hover:opacity-90 transition text-[#F2EDE0] px-8 py-3 rounded-xl font-inter font-bold text-[15px] ${isSubmitting ? 'opacity-70 cursor-not-allowed' : ''}`}
                     >
-                        {isSubmitting ? 'Resetting...' : 'Reset Password'}
+                        {translate(isSubmitting ? 'Resetting...' : 'Reset Password')}
                     </button>
                 </form>
             </div>
