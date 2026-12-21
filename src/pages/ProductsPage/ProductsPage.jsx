@@ -72,9 +72,14 @@ const ProductsPage = () => {
       let element = document.getElementById(decodedHash);
       if (!element) {
         const target = decodedHash.toLowerCase().replace(/[\s-_]+/g, "");
-        const matchedKey = category.find(
-          (cat) => cat.toLowerCase().replace(/[\s-_]+/g, "") === target
-        );
+        const matchedKey =
+          category.find(
+            (cat) => cat.toLowerCase().replace(/[\s-_]+/g, "") === target
+          ) ||
+          category.find((cat) => {
+            const normalized = cat.toLowerCase().replace(/[\s-_]+/g, "");
+            return normalized.startsWith(target) || target.startsWith(normalized);
+          });
         if (matchedKey) {
           element = document.getElementById(matchedKey);
         }
