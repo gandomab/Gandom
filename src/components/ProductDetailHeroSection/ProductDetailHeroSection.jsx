@@ -288,7 +288,7 @@ const handleAddToCart = async () => {
             {added && (
                 <div
                     role="status"
-                    className="mx-auto mb-4 flex w-full max-w-3xl flex-col gap-3 rounded-xl border border-green-200 bg-white p-4 shadow-lg sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                    className="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex w-[calc(100%-2rem)] max-w-3xl flex-col gap-3 rounded-xl border border-green-200 bg-white p-4 shadow-lg sm:flex-row sm:items-center sm:justify-between sm:gap-4"
                 >
                     <div className="min-w-0">
                         <p className="font-semibold text-green-700">
