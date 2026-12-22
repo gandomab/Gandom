@@ -16,6 +16,7 @@ const PageTitleUpdater = () => {
       "/payment-success": "Payment Status — Gandom",
       "/your-cart": "Your Cart — Gandom",
       "/login": "Login — Gandom",
+      "/reset-password": "Reset Password — Gandom",
       "/register": "Register — Gandom",
       "/address": "Delivery Address — Gandom",
       "/terms": "Terms & Conditions — Gandom",

@@ -367,20 +367,20 @@ const RegisterForm = () => {
                             Same as mobile
                         </label>
                     </div>
-                    <div className="flex gap-3">
+                    <div className="flex gap-3 w-full">
                         <input
                             name="whatsappPrefix"
                             value={formData.whatsappPrefix}
                             onChange={handleChange}
                             placeholder="+46"
-                            className="w-24 md:w-28 h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none"
+                            className="w-20 md:w-28 shrink-0 h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none"
                         />
                         <input
                             name="whatsappNumber"
                             value={formData.whatsappNumber}
                             onChange={handleChange}
                             placeholder="701234567"
-                            className={`flex-1 h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.whatsappNumber ? 'border border-[#CC0000]' : ''}`}
+                            className={`flex-1 min-w-0 h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.whatsappNumber ? 'border border-[#CC0000]' : ''}`}
                         />
                     </div>
                     {errors.whatsappNumber && <p className="text-[#CC0000] font-inter text-[10px] md:text-[12px] xl:text-[14px] mt-2">{errors.whatsappNumber}</p>}

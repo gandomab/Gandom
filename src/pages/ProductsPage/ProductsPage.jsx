@@ -72,9 +72,14 @@ const ProductsPage = () => {
       let element = document.getElementById(decodedHash);
       if (!element) {
         const target = decodedHash.toLowerCase().replace(/[\s-_]+/g, "");
-        const matchedKey = category.find(
-          (cat) => cat.toLowerCase().replace(/[\s-_]+/g, "") === target
-        );
+        const matchedKey =
+          category.find(
+            (cat) => cat.toLowerCase().replace(/[\s-_]+/g, "") === target
+          ) ||
+          category.find((cat) => {
+            const normalized = cat.toLowerCase().replace(/[\s-_]+/g, "");
+            return normalized.startsWith(target) || target.startsWith(normalized);
+          });
         if (matchedKey) {
           element = document.getElementById(matchedKey);
         }
@@ -109,8 +114,8 @@ const ProductsPage = () => {
         <>
 
       {/* Mobile Category Nav */}
-      <nav className="sticky top-[100px] z-30 justify-items-center  lg:hidden md:hidden ">
-        <div className="flex gap-4 overflow-hidden no-scrollbar">
+      <nav className="w-full max-w-full lg:hidden md:hidden">
+        <div className="flex flex-wrap justify-center gap-2">
           {category.map((cate) => (
             <HashLink
               key={cate}

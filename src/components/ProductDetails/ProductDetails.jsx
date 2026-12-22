@@ -69,8 +69,9 @@ const ProductDetails = ({ product }) => {
         { name: "Fiber", value: nutrition.fiber, unit: "g", notes: nutrition.fiber_notes },
         { name: "Sugars", value: nutrition.sugars, unit: "g", notes: nutrition.sugars_notes },
         { name: "Sodium", value: nutrition.sodium, unit: "mg", notes: nutrition.sodium_notes },
+        { name: "Micronutrients", value: nutrition.micronutrients, unit: "", notes: nutrition.micronutrients_notes },
     ]
-        .filter((item) => item.value != null && item.value !== "")
+        .filter((item) => (item.value != null && item.value !== "") || (item.notes != null && item.notes !== ""))
         .map((item) => ({
             ...item,
             formattedValue: formatNutritionValue(item.value, item.unit),

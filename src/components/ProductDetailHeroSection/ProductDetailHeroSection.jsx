@@ -5,7 +5,12 @@ import BestSellerBadge from "../../assets/Images/2.Dishes/BestSellerBadge.svg";
 import { useCart } from "../../contexts/CartContext";
 
 // this is product detail page hero section with responsive images
-const ProductDetailHeroSection = ({ product }) => {
+const ProductDetailHeroSection = ({
+    product,
+    onOptionModified,
+    onAddedToCart,
+    onBackToMenuClick,
+}) => {
     if (!product) return null;
 
     const rating = product.rating || 0;
@@ -42,8 +47,19 @@ const ProductDetailHeroSection = ({ product }) => {
     }, [product]);
 
     const [added, setAdded] = useState(false);
+    const [addedVersion, setAddedVersion] = useState(0);
     const [isAdding, setIsAdding] = useState(false);
     const [activeCartItemId, setActiveCartItemId] = useState(null);
+    const showAddedConfirmation = () => {
+        setAdded(true);
+        setAddedVersion((version) => version + 1);
+    };
+    const handleBackToMenu = () => {
+        if (onBackToMenuClick) {
+            return onBackToMenuClick();
+        }
+        navigate("/productsPage");
+    };
     const activeCartItem = (cart || []).find(
     (item) => item.cartItemId === activeCartItemId
 );
@@ -67,6 +83,7 @@ const handleIncreaseQuantity = () => {
 
     updateQuantity(activeCartItemId, 1);
     setValidationError("");
+    showAddedConfirmation();
 };
 
 const handleDecreaseQuantity = () => {
@@ -90,7 +107,7 @@ const handleDecreaseQuantity = () => {
         }, 3500);
 
         return () => clearTimeout(timer);
-    }, [added]);
+    }, [added, addedVersion]);
     const [isFavorite, setIsFavorite] = useState(false);
     const [validationError, setValidationError] = useState("");
 
@@ -98,9 +115,16 @@ const handleDecreaseQuantity = () => {
         const group = (product.option_groups || []).find(g => g.id === groupId);
         if (!group) return;
 
-        setSelectedSubOptions((prev) => {
-            const isCurrentlyChecked = prev[subOptionId];
+        const isCurrentlyChecked = selectedSubOptions[subOptionId];
+        if (!isCurrentlyChecked && group.max_select > 1) {
+            const checkedCount = (group.options || []).filter(
+                (subOpt) => selectedSubOptions[subOpt.id]
+            ).length;
+            if (checkedCount >= group.max_select) return;
+        }
 
+        onOptionModified?.();
+        setSelectedSubOptions((prev) => {
             if (isCurrentlyChecked) {
                 return { ...prev, [subOptionId]: false };
             }
@@ -249,7 +273,8 @@ const handleAddToCart = async () => {
         const cartItemId = addToCart(cartItem);
         setActiveCartItemId(cartItemId);
         setValidationError("");
-        setAdded(true);
+        onAddedToCart?.();
+        showAddedConfirmation();
 
         setIsAdding(false);
 
@@ -261,27 +286,27 @@ const handleAddToCart = async () => {
     return (
         <section className="w-full flex flex-col items-center mt-12 px-2 md:px-5">
             {added && (
-    <div
-        role="status"
-        className="fixed top-5 right-5 z-50 bg-white shadow-lg border border-green-200 rounded-xl p-4 flex items-center gap-4"
-    >
-        <div>
-            <p className="font-semibold text-green-700">
-                ✓ Added to your cart!
-            </p>
-            <p className="text-sm text-gray-600">
-                {product.name} has been added successfully.
-            </p>
-        </div>
+                <div
+                    role="status"
+                    className="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex w-[calc(100%-2rem)] max-w-3xl flex-col gap-3 rounded-xl border border-green-200 bg-white p-4 shadow-lg sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                >
+                    <div className="min-w-0">
+                        <p className="font-semibold text-green-700">
+                            ✓ Added to your cart!
+                        </p>
+                        <p className="break-words text-sm text-gray-600">
+                            {product.name} has been added successfully.
+                        </p>
+                    </div>
 
-        <button
-            onClick={() => navigate("/your-cart")}
-            className="text-sm font-semibold text-[#DEA401] underline"
-        >
-            View Cart
-        </button>
-    </div>
-)}
+                    <button
+                        onClick={() => navigate("/your-cart")}
+                        className="shrink-0 self-start whitespace-nowrap text-sm font-semibold text-[#DEA401] underline sm:self-auto"
+                    >
+                        View Cart
+                    </button>
+                </div>
+            )}
             <div className="flex flex-col md:flex-row md:gap-10 lg:gap-24 xl:gap-24 p-6 space-y-5 md:space-y-0 w-full md:items-stretch">
                 {/* Image Section */}
                 <div className="relative shrink-0 mx-auto md:mx-0 w-full max-w-[342px] aspect-[342/245] md:max-w-none md:w-[350px] md:h-[251px] md:aspect-auto xl:w-[615px] xl:h-[441px]">
@@ -353,7 +378,7 @@ const handleAddToCart = async () => {
                                 </div>
                             </div>
                             <button
-                                onClick={() => navigate("/productsPage")}
+                                onClick={handleBackToMenu}
                                 className="text-[#E6B220] border border-[#E6B220] font-inter font-bold text-[11px] px-4 py-1.5 rounded-[20px] whitespace-nowrap"
                             >
                                 Back to menu
@@ -468,7 +493,7 @@ const handleAddToCart = async () => {
     </button>
 )}
                                 <button
-                                    onClick={() => navigate("/productsPage")}
+                                    onClick={handleBackToMenu}
                                     className="text-[#E6B220] border border-gray-300 font-inter font-bold text-[9px] leading-[130%] w-[74px] h-[33px] rounded-[23px]"
                                 >
                                     Back to menu
@@ -501,7 +526,7 @@ const handleAddToCart = async () => {
                                 </div>
                             </div>
                             <button
-                                onClick={() => navigate("/productsPage")}
+                                onClick={handleBackToMenu}
                                 className="text-[#E6B220] border border-[#E6B220] font-inter font-bold text-[9px] md:text-[13px] xl:text-[28px] leading-[130%]
                                 md:px-4 md:py-2 xl:px-8 xl:py-3 w-[74px] h-[33px] md:w-[123px] md:h-[38px] xl:w-[259px] xl:h-[67px] rounded-[23px] md:rounded-[13px] xl:rounded-[20px]"
                             >
@@ -581,7 +606,7 @@ className="w-5 h-5 md:w-6 md:h-6 xl:w-10 xl:h-10 rounded-full border-2 border-wh
     </button>
 )}
                                   <button
-                                    onClick={() => navigate("/productsPage")}
+                                    onClick={handleBackToMenu}
                                     className="text-[#E6B220] border border-gray-300 font-inter font-bold text-[9px] md:text-[13px] xl:text-[28px] leading-[130%]
                                     md:px-4 md:py-2 xl:px-8 xl:py-3 w-[74px] h-[33px] md:w-[123px] md:h-[38px]  xl:w-[259px] xl:h-[67px] rounded-[23px] md:rounded-[13px] xl:rounded-[20px]"
                                 >
