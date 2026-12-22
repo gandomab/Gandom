@@ -114,8 +114,8 @@ const ProductsPage = () => {
         <>
 
       {/* Mobile Category Nav */}
-      <nav className="sticky top-[100px] z-30 justify-items-center  lg:hidden md:hidden ">
-        <div className="flex gap-4 overflow-hidden no-scrollbar">
+      <nav className="w-full max-w-full lg:hidden md:hidden">
+        <div className="flex flex-wrap justify-center gap-2">
           {category.map((cate) => (
             <HashLink
               key={cate}
