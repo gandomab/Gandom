@@ -45,6 +45,21 @@ const formatBackendError = (value) => {
     return value ? String(value) : '';
 };
 
+const splitWhatsappNumber = (fullNumber) => {
+    const cleaned = String(fullNumber || '').trim();
+    if (!cleaned) return {};
+    const commonPrefixes = ['+358', '+46', '+98', '+44', '+49', '+45', '+47', '+31', '+33', '+34', '+39', '+91', '+1'];
+    const matched = commonPrefixes.find((p) => cleaned.startsWith(p));
+    if (matched) {
+        return { whatsappPrefix: matched, whatsappNumber: cleaned.slice(matched.length) };
+    }
+    const digits = cleaned.replace(/^\+/, '');
+    if (digits.length > 10) {
+        return { whatsappPrefix: `+${digits.slice(0, 2)}`, whatsappNumber: digits.slice(2) };
+    }
+    return { whatsappPrefix: '+', whatsappNumber: digits };
+};
+
 const AddressPage = () => {
     const navigate = useNavigate();
     const { user, isGuest } = useUser();
@@ -198,11 +213,7 @@ setFormData({
                         email: user.email || "",
                         phone: getNationalPhoneDisplay(user.phone || ""),
                         prefix: "+46",
-                        ...(user.whatsapp_number
-                            ? user.whatsapp_number.startsWith("+46")
-                                ? { whatsappPrefix: "+46", whatsappNumber: user.whatsapp_number.slice(3) }
-                                : { whatsappPrefix: "+", whatsappNumber: user.whatsapp_number.replace(/^\+/, "") }
-                            : {})
+                        ...splitWhatsappNumber(user.whatsapp_number)
                     };
                 });
             } else if (user.whatsapp_number) {
@@ -211,9 +222,7 @@ setFormData({
                         ? prev
                         : {
                             ...prev,
-                            ...(user.whatsapp_number.startsWith("+46")
-                                ? { whatsappPrefix: "+46", whatsappNumber: user.whatsapp_number.slice(3) }
-                                : { whatsappPrefix: "+", whatsappNumber: user.whatsapp_number.replace(/^\+/, "") })
+                            ...splitWhatsappNumber(user.whatsapp_number)
                         }
                 ));
             }
@@ -239,11 +248,7 @@ if (
                             province: savedAddress.province
                                 ? savedAddress.province.charAt(0).toUpperCase() + savedAddress.province.slice(1)
                                 : "Stockholm",
-                            ...(savedAddress.whatsapp_number
-                                ? savedAddress.whatsapp_number.startsWith("+46")
-                                    ? { whatsappPrefix: "+46", whatsappNumber: savedAddress.whatsapp_number.slice(3) }
-                                    : { whatsappPrefix: "+", whatsappNumber: savedAddress.whatsapp_number.replace(/^\+/, "") }
-                                : {}),
+                            ...splitWhatsappNumber(savedAddress.whatsapp_number),
                             specialNotes: savedAddress.additional_notes || ""
                         }));
                     }
@@ -684,16 +689,17 @@ if (
                         </label>
                         <input name="prefix" value="+46" readOnly autoComplete="off" className="w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none text-center text-[#808080] cursor-not-allowed" />
                     </div>
-                    <div className="w-full">
+                    <div className="flex-1 min-w-0">
                         <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%] mb-2">
                             <span className="text-[#CC0000]">*</span> Phone
                         </label>
-                        <input ref={phoneRef} type="tel" name="phone" autoComplete="tel" inputMode="numeric" value={formData.phone} onChange={handleChange} required className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.phone ? 'border border-[#CC0000]' : ''}`} />
+                        <input ref={phoneRef} type="tel" name="phone" autoComplete="tel" inputMode="numeric" value={formData.phone} onChange={handleChange} required className={`w-full min-w-0 h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.phone ? 'border border-[#CC0000]' : ''}`} />
                         {errors.phone && <p className="text-[#CC0000] font-inter text-[10px] md:text-[12px] xl:text-[14px] mt-2">{errors.phone}</p>}
                     </div>
+                </div>
 
-                    {/* WhatsApp Number */}
-                    <div className="mb-4 md:mb-6">
+                {/* WhatsApp Number */}
+                <div className="w-full md:max-w-[451px] lg:max-w-[745px] pt-2 mb-4 md:mb-6">
                         <div className="flex items-center justify-between mb-2">
                             <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%]">
                                 WhatsApp number
@@ -715,13 +721,13 @@ if (
                                 Same as mobile
                             </label>
                         </div>
-                        <div className="flex gap-3">
+                        <div className="flex gap-3 w-full">
                             <input
                                 name="whatsappPrefix"
                                 value={formData.whatsappPrefix || '+46'}
                                 onChange={handleChange}
                                 placeholder="+46"
-                                className="w-24 md:w-28 h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none"
+                                className="w-20 md:w-28 shrink-0 h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none"
                             />
                             <input
                                 type="tel"
@@ -729,12 +735,11 @@ if (
                                 value={formData.whatsappNumber || ''}
                                 onChange={handleChange}
                                 placeholder="701234567"
-                                className={`flex-1 h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.whatsappNumber ? 'border border-[#CC0000]' : ''}`}
+                                className={`flex-1 min-w-0 h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.whatsappNumber ? 'border border-[#CC0000]' : ''}`}
                             />
                         </div>
                         {errors.whatsappNumber && <p className="text-[#CC0000] font-inter text-[10px] md:text-[12px] xl:text-[14px] mt-2">{errors.whatsappNumber}</p>}
                     </div>
-                </div>
 
                 {/* Stockholm Availability Notice */}
                 <div className="w-full md:max-w-[451px] lg:max-w-[745px] flex items-center gap-2 font-inter font-semibold text-[10px] md:text-[14px] xl:text-[20px] leading-[130%] pt-1">

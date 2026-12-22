@@ -25,8 +25,8 @@ const ProductDetailPage = () => {
 
     const isDirty = hasUnsavedChanges && !isAddedToCart;
     const isDirtyRef = useRef(isDirty);
-    const blocker = useBlocker(({ currentLocation, nextLocation }) =>
-        isDirty && currentLocation.pathname !== nextLocation.pathname
+    const blocker = useBlocker(({ currentLocation, nextLocation, historyAction }) =>
+        historyAction !== "POP" && isDirty && currentLocation.pathname !== nextLocation.pathname
     );
 
     useEffect(() => {
