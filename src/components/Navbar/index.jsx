@@ -3,23 +3,29 @@ import { TiShoppingCart } from "react-icons/ti";
 import { RxHamburgerMenu, RxCross2 } from "react-icons/rx";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useCart } from "../../contexts/CartContext";
+import { useLanguage } from "../../contexts/LanguageContext";
+import { useUser } from "../../contexts/UserContext";
 import { IoPerson } from "react-icons/io5";
 
 const Navbar = () => {
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isAccountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [logoutMessage, setLogoutMessage] = useState("");
   const location = useLocation();
   const navigate = useNavigate();
   const { cart } = useCart();
+  const { lang, setLang, t } = useLanguage();
+  const { user, logout } = useUser();
   // this is for the total number of items in the cart
   const totalItems = cart.reduce((acc, item) => acc + item.quantity, 0);
 
   const links = [
-    { label: "Home", href: "/" },
-    { label: "Dishes", href: "/productsPage" },
-    { label: "About Us", href: "/about-us" },
-    { label: "Gym", href: "/gym" },
-    { label: "Events", href: "/events" },
-    { label: "Subscription", href: "/subscription" },
+    { label: t.home, href: "/" },
+    { label: t.dishes, href: "/productsPage" },
+    { label: t.aboutUs, href: "/about-us" },
+    { label: t.gym, href: "/gym" },
+    { label: t.events, href: "/events" },
+    { label: t.subscription, href: "/subscription" },
   ];
 
   const linkClasses = (href, isActive) => {
@@ -37,18 +43,55 @@ const Navbar = () => {
       }`;
   };
 
+  const LanguageSwitch = () => (
+    <div
+      className="flex items-center gap-1 border border-primary rounded-full px-2 py-0.5 text-[13px] font-inter font-semibold select-none"
+      aria-label={t.languageSwitch}
+    >
+      <button
+        type="button"
+        onClick={() => setLang("SV")}
+        className={`px-2 py-0.5 rounded-full transition cursor-pointer ${
+          lang === "SV" ? "bg-primary text-white" : "text-black hover:text-primary"
+        }`}
+      >
+        SV
+      </button>
+      <span className="text-gray-400">/</span>
+      <button
+        type="button"
+        onClick={() => setLang("EN")}
+        className={`px-2 py-0.5 rounded-full transition cursor-pointer ${
+          lang === "EN" ? "bg-primary text-white" : "text-black hover:text-primary"
+        }`}
+      >
+        EN
+      </button>
+    </div>
+  );
+
   return (
-    <div className="flex items-center justify-end gap-6 relative  xl:translate-y-[9px]">
+  <>
+    <div className="flex items-center justify-end gap-6 relative z-[100] xl:translate-y-[9px]">
       {/* Desktop Navbar */}
       <div className="hidden lg:flex items-center gap-6">
         {links.map((link) => (
-          <NavLink key={link.href} to={link.href} className={({ isActive }) => linkClasses(link.href, isActive)}>
+          <NavLink
+            key={link.href}
+            to={link.href}
+            className={({ isActive }) => linkClasses(link.href, isActive)}
+          >
             {link.label}
           </NavLink>
         ))}
+
+        <LanguageSwitch />
+
         <button
+          type="button"
           onClick={() => navigate("/your-cart")}
-          className={`relative p-2 rounded hover:text-primary ${location.pathname === '/your-cart' || location.pathname === '/pay' ? 'text-[#E6B220]' : 'text-black'}`}>
+          className={`relative p-2 rounded hover:text-primary ${location.pathname === '/your-cart' || location.pathname === '/pay' ? 'text-[#E6B220]' : 'text-black'}`}
+        >
           <TiShoppingCart className="w-[27px] h-[24px]" />
           {totalItems > 0 && (
             <span className="absolute top-1 right-1 inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold leading-none text-white transform translate-x-1/4 -translate-y-1/4 bg-[#E6B220] rounded-full">
@@ -57,18 +100,50 @@ const Navbar = () => {
           )}
         </button>
         <button
-          onClick={() => navigate("/login")}
-          className={`relative p-2 rounded hover:text-primary ${location.pathname === '/login' || location.pathname === '/register' ? 'text-[#E6B220]' : 'text-black'}`}>
+          type="button"
+          onClick={() => {
+            if (user) {
+              setAccountMenuOpen(!isAccountMenuOpen);
+            } else {
+              navigate("/login");
+            }
+          }}
+          className={`relative p-2 rounded hover:text-primary ${location.pathname === '/login' || location.pathname === '/register' ? 'text-[#E6B220]' : 'text-black'}`}
+        >
           <IoPerson className="w-[19px] h-[24px]" />
         </button>
+        {user && isAccountMenuOpen && (
+          <div className="absolute top-full right-0 mt-2 w-48 bg-white shadow-lg rounded-lg p-4 z-50">
+            <p className="font-inter font-semibold text-black mb-3">
+              {user.first_name} {user.last_name}
+            </p>
+
+            <button
+              onClick={() => {
+                logout();
+                setAccountMenuOpen(false);
+                navigate("/");
+                setLogoutMessage("You have been logged out successfully.");
+
+                setTimeout(() => {
+                  setLogoutMessage("");
+                }, 3000);
+              }}
+              className="w-full text-left text-red-600 hover:text-red-800 font-inter"
+            >
+              Logout
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Tablet & Mobile Hamburger + Cart */}
       <div className="flex lg:hidden items-center gap-2 translate-y-[6px] md:translate-y-[7px] lg:translate-y-[8px]">
         <button
+          type="button"
           onClick={() => {
             navigate("/your-cart");
-            setMobileMenuOpen(false); // Close menu if open
+            setMobileMenuOpen(false);
           }}
           className={`relative p-2 rounded hover:text-primary ${location.pathname === '/your-cart' || location.pathname === '/pay' ? 'text-[#E6B220]' : 'text-black'}`}
         >
@@ -80,11 +155,22 @@ const Navbar = () => {
           )}
         </button>
         <button
-          onClick={() => navigate("/login")}
-          className={`relative p-2 rounded hover:text-primary ${location.pathname === '/login' || location.pathname === '/register' ? 'text-[#E6B220]' : 'text-black'}`}>
+          type="button"
+          onClick={() => {
+            if (user) {
+              setAccountMenuOpen(!isAccountMenuOpen);
+              setMobileMenuOpen(false);
+            } else {
+              navigate("/login");
+              setMobileMenuOpen(false);
+            }
+          }}
+          className={`relative p-2 rounded hover:text-primary ${location.pathname === '/login' || location.pathname === '/register' ? 'text-[#E6B220]' : 'text-black'}`}
+        >
           <IoPerson className="w-[18px] h-[16px] md:w-[28px] md:h-[24px] lg:w-[24px] lg:h-[20px]" />
         </button>
         <button
+          type="button"
           className={`p-2 rounded hover:text-primary ${isMobileMenuOpen ? 'text-primary' : 'text-black'}`}
           onClick={() => setMobileMenuOpen(!isMobileMenuOpen)}
         >
@@ -95,6 +181,31 @@ const Navbar = () => {
           )}
         </button>
       </div>
+
+      {/* Mobile Account Dropdown */}
+      {user && isAccountMenuOpen && (
+        <div className="absolute top-full right-0 mt-2 w-48 bg-white shadow-lg rounded-lg p-4 z-50 lg:hidden">
+          <p className="font-inter font-semibold text-black mb-3">
+            {user.first_name} {user.last_name}
+          </p>
+
+          <button
+            onClick={() => {
+              logout();
+              setAccountMenuOpen(false);
+              navigate("/");
+              setLogoutMessage("You have been logged out successfully.");
+
+              setTimeout(() => {
+                setLogoutMessage("");
+              }, 3000);
+            }}
+            className="w-full text-left text-red-600 hover:text-red-800 font-inter"
+          >
+            Logout
+          </button>
+        </div>
+      )}
 
       {/* Mobile & Tablet Menu */}
       {isMobileMenuOpen && (
@@ -109,9 +220,26 @@ const Navbar = () => {
               {link.label}
             </NavLink>
           ))}
+          <LanguageSwitch />
         </div>
       )}
     </div>
+
+     {/* Logout Success Popup */}
+     {logoutMessage && (
+       <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/30">
+        <div className="bg-white rounded-xl shadow-2xl px-8 py-6 text-center max-w-sm mx-4">
+          <div className="text-green-600 text-4xl mb-3">✓</div>
+          <h3 className="text-xl font-semibold text-gray-800 mb-2">
+            Successfully Logged Out!
+          </h3>
+          <p className="text-gray-600">
+            You have been logged out successfully.
+          </p>
+        </div>
+      </div>
+        )}
+  </>
   );
 };
 

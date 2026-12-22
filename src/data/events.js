@@ -1,7 +1,7 @@
-import CateringImg from "../assets/Images/1.Home Page/Caterings.png";
-import EventImg from "../assets/Images/1.Home Page/Event.png";
-import SpecialPromotionImg from "../assets/Images/4.Events/Special Promotion.png";
-import ChristmasImg from "../assets/Images/4.Events/Special Promotion2.png";
+import CateringImg from "../assets/Images/1.Home Page/Caterings.webp";
+import EventImg from "../assets/Images/1.Home Page/Event.webp";
+import SpecialPromotionImg from "../assets/Images/4.Events/Special Promotion.webp";
+import ChristmasImg from "../assets/Images/4.Events/Special Promotion2.webp";
 
 
 export const eventsData = [

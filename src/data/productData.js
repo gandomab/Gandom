@@ -170,6 +170,7 @@ export const productData = {
     },
     {
       id: 403,
+      slug: "fermented-vegetables",
       title: "Custom Fermented Vegetables",
       price: "6",
       ratingnum: "4.5",

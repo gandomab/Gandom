@@ -1,4 +1,7 @@
+import { useLanguage } from "../../contexts/LanguageContext";
+
 const DiscoverMoreButton = ({ title, onClick }) => {
+    const { translate } = useLanguage();
     return (
         <button
             onClick={onClick}
@@ -8,7 +11,7 @@ const DiscoverMoreButton = ({ title, onClick }) => {
                     w-[90px] h-[33px] md:w-[125px] md:h-[39px] lg:w-[227px] lg:h-[64px] 
                     rounded-[23px] md:rounded-[10px] lg:rounded-[8px] hover:opacity-90 transition"
         >
-            {title}
+            {translate(title)}
         </button>
     );
 };

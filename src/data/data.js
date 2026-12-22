@@ -1,7 +1,7 @@
-import SoupsImg from "../assets/Images/1.Home Page/Soups1.png";
-import DessertsImg from "../assets/Images/1.Home Page/Dessert.png";
-import WafflesImg from "../assets/Images/1.Home Page/Waffles.png";
-import SideDishesImg from "../assets/Images/1.Home Page/SideDishes.png";
+import SoupsImg from "../assets/Images/1.Home Page/Soups1.webp";
+import DessertsImg from "../assets/Images/1.Home Page/Dessert.webp";
+import WafflesImg from "../assets/Images/1.Home Page/Waffles.webp";
+import SideDishesImg from "../assets/Images/1.Home Page/SideDishes.webp";
 
 export const items = [
   {

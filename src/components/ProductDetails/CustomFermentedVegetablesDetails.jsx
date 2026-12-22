@@ -7,16 +7,14 @@ const CustomFermentedVegetablesDetails = ({ productdish,
     onOptionModified,
     onAddedToCart,
  }) => {
-    if (!productdish || productdish.id !== 403) return null;
-    // find the product details from the productdetailsdata array by id
-    const details = productdetailsdata.find((item) => item.id === 403);
-    if (!details) return null;
-
     // Track selections for checkboxes
     const [selectedOptions, setSelectedOptions] = useState({});
     const [suggestionTexts, setSuggestionTexts] = useState({});
     const { addToCart, cart } = useCart();
     const [validationError, setValidationError] = useState("");
+
+    const details = productdetailsdata.find((item) => item.heading === "Custom Fermented Vegetables");
+    if (!productdish || productdish.slug !== "fermented-vegetables" || !details) return null;
 
     const isOutOfStock = productdish.stock_status === "out_of_stock" || (productdish.stock_quantity !== undefined && productdish.stock_quantity <= 0);
     const isFewLeft = productdish.stock_status === "few_left";

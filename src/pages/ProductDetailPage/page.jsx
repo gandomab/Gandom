@@ -1,5 +1,5 @@
-import { useParams, useLocation, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useParams, useLocation, useNavigate, useBlocker } from "react-router-dom";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import ProductDetailHeroSection from "../../components/ProductDetailHeroSection/ProductDetailHeroSection";
 import ProductDetails from "../../components/ProductDetails/ProductDetails";
 import CustomFermentedVegetablesDetails from "../../components/ProductDetails/CustomFermentedVegetablesDetails";
@@ -16,7 +16,22 @@ const ProductDetailPage = () => {
 
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
     const [isAddedToCart, setIsAddedToCart] = useState(false);
-    const [showLeaveModal, setShowLeaveModal] = useState(false);
+
+    useLayoutEffect(() => {
+        if (product?.name && (!product.slug || product.slug === productTitle)) {
+            document.title = `${product.name} — Gandom`;
+        }
+    }, [product, productTitle]);
+
+    const isDirty = hasUnsavedChanges && !isAddedToCart;
+    const isDirtyRef = useRef(isDirty);
+    const blocker = useBlocker(({ currentLocation, nextLocation }) =>
+        isDirty && currentLocation.pathname !== nextLocation.pathname
+    );
+
+    useEffect(() => {
+        isDirtyRef.current = isDirty;
+    }, [isDirty]);
 
     useEffect(() => {
         if (location.state?.product && location.state.product.slug === productTitle) {
@@ -28,7 +43,6 @@ const ProductDetailPage = () => {
 
         setHasUnsavedChanges(false);
         setIsAddedToCart(false);
-        setShowLeaveModal(false);
 
         const fetchProduct = async () => {
             try {
@@ -47,23 +61,30 @@ const ProductDetailPage = () => {
         fetchProduct();
     }, [productTitle, location.state]);
 
+    // Guard browser tab close / reload
+    useEffect(() => {
+        const handleBeforeUnload = (e) => {
+            if (!isDirtyRef.current) return;
+            e.preventDefault();
+            e.returnValue = "";
+        };
+        window.addEventListener("beforeunload", handleBeforeUnload);
+        return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+    }, []);
+
     const handleBackToMenuRequest = () => {
-        if (hasUnsavedChanges && !isAddedToCart) {
-            setShowLeaveModal(true);
-            return true;
-        }
         navigate("/productsPage");
-        return false;
+        return true;
     };
 
     const handleStay = () => {
-        setShowLeaveModal(false);
+        blocker.reset();
     };
 
     const handleLeave = () => {
-        setShowLeaveModal(false);
         setHasUnsavedChanges(false);
-        navigate("/productsPage");
+        isDirtyRef.current = false;
+        blocker.proceed();
     };
 
     if (loading && !product) {
@@ -87,7 +108,7 @@ const ProductDetailPage = () => {
 
     return (
         <main className="w-full">
-            {showLeaveModal && (
+            {blocker.state === "blocked" && (
                 <div
                     role="dialog"
                     aria-modal="true"
@@ -136,7 +157,7 @@ const ProductDetailPage = () => {
             </div>
             <div className="max-w-[1440px] mx-auto">
                 <ProductDetails product={product} />
-                {product?.id === 403 && (
+                {product?.slug === "fermented-vegetables" && (
                     <CustomFermentedVegetablesDetails
                         productdish={product}
                         onOptionModified={() => {
