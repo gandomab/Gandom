@@ -351,7 +351,7 @@ const handleAddToCart = async () => {
                                 </div>
                             </div>
                             <p className="font-inter font-semibold text-[#426B1F] text-[16px] md:text-[20px] xl:text-[36px] leading-[130%]">{displayedPrice} <span>{product.currency}</span></p>
-                            <p className="font-inter font-normal text-[12px] md:text-[20px] xl:text-[36px] leading-[130%]">(Include all taxes)</p>
+                            <p className="font-inter font-normal text-[12px] md:text-[20px] xl:text-[36px] leading-[130%]">(Includes all taxes)</p>
 
                         </div>
                         {/* Right aligned icons and mobile buttons */}

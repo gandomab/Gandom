@@ -60,6 +60,43 @@ const splitWhatsappNumber = (fullNumber) => {
     return { whatsappPrefix: '+', whatsappNumber: digits };
 };
 
+const getMissingProductMessage = (errorData, cartItems) => {
+    const backendMessage = formatBackendError(errorData);
+    const missingProductIds = [
+        ...new Set(
+            Array.from(
+                backendMessage.matchAll(/product with id\s+(\d+)\s+not found/gi),
+                (match) => match[1]
+            )
+        ),
+    ];
+
+    if (missingProductIds.length === 0) return null;
+
+    const missingProductNames = [
+        ...new Set(
+            missingProductIds
+                .map((id) => {
+                    const item = cartItems.find(
+                        (cartItem) => String(cartItem.id) === id
+                    );
+                    return item?.name || item?.title;
+                })
+                .filter(Boolean)
+        ),
+    ];
+
+    if (missingProductNames.length === 0) {
+        return "A dish in your cart is no longer available. Please remove it from your cart and try again.";
+    }
+
+    const removalInstruction = missingProductNames.length === 1
+        ? "Please remove it from your cart and try again."
+        : "Please remove them from your cart and try again.";
+
+    return `${missingProductNames.map((name) => `${name} is no longer available.`).join(' ')} ${removalInstruction}`;
+};
+
 const AddressPage = () => {
     const navigate = useNavigate();
     const { user, isGuest } = useUser();
@@ -496,8 +533,11 @@ if (
                 const isSlotCapacityError =
                     /(slot|delivery time)/.test(backendErrorText) &&
                     /(full|capacity|unavailable|no longer|maximum|limit|no available|booked)/.test(backendErrorText);
+                const missingProductMessage = getMissingProductMessage(data, cart);
 
-                if (isSlotCapacityError) {
+                if (missingProductMessage) {
+                    fieldErrors.submit = missingProductMessage;
+                } else if (isSlotCapacityError) {
                     setDeliverySlotUnavailable(true);
                     fieldErrors.submit = "That delivery time has just filled up. Please choose another available time.";
                 } else {
