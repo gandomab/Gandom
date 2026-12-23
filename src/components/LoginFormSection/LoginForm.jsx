@@ -144,10 +144,18 @@ try {
                 "If an account exists with that email, a password reset link has been sent."
             );
         } catch (err) {
-            setResetError(
-                err.response?.data?.error ||
-                "Failed to send reset link. Please try again."
-            );
+            if (err.response?.status === 429) {
+                setResetError(
+                    err.response?.data?.detail ||
+                    "Too many reset requests. Please wait a minute and try again."
+                );
+            } else {
+                setResetError(
+                    err.response?.data?.error ||
+                    err.response?.data?.detail ||
+                    "Failed to send reset link. Please try again."
+                );
+            }
         } finally {
             setIsResetting(false);
         }
@@ -254,7 +262,7 @@ try {
                                 setResetMessage("");
                                 setResetError("");
                             }}
-                            className="block font-inter font-normal text-[12px] md:text-[16px] xl:text-[24px] leading-[130%] text-[#2563EB] underline hover:opacity-80 text-left"
+                            className="block min-h-[44px] inline-flex items-center font-inter font-normal text-[12px] md:text-[16px] xl:text-[24px] leading-[130%] text-[#2563EB] underline hover:opacity-80 text-left"
                         >
                             {translate("Forgot your password?")}
                         </button>
@@ -291,7 +299,7 @@ try {
                             <p className="font-inter font-normal text-[12px] md:text-[16px] xl:text-[24px] leading-[130%] mb-2 md:mb-4">{translate("Or")}</p>
                             <button
                                 onClick={handleGuestClick}
-                                className="font-inter font-medium text-[12px] md:text-[16px] xl:text-[24px] text-[#0C8CE9] leading-[130%]"
+                                className="min-h-[44px] inline-flex items-center font-inter font-medium text-[12px] md:text-[16px] xl:text-[24px] text-[#0C8CE9] leading-[130%]"
                             >
                                 {translate("continue as guest")}
                             </button>

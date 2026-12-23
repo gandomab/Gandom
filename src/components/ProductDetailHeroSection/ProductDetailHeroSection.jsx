@@ -351,7 +351,7 @@ const handleAddToCart = async () => {
                                 </div>
                             </div>
                             <p className="font-inter font-semibold text-[#426B1F] text-[16px] md:text-[20px] xl:text-[36px] leading-[130%]">{displayedPrice} <span>{product.currency}</span></p>
-                            <p className="font-inter font-normal text-[12px] md:text-[20px] xl:text-[36px] leading-[130%]">(Include all taxes)</p>
+                            <p className="font-inter font-normal text-[12px] md:text-[20px] xl:text-[36px] leading-[130%]">(Includes all taxes)</p>
 
                         </div>
                         {/* Right aligned icons and mobile buttons */}
@@ -387,7 +387,7 @@ const handleAddToCart = async () => {
                     )}
 
                     {/* Dynamic Customization List */}
-                    <div className="flex justify-between items-start w-full mt-2 md:mt-1 xl:mt-2">
+                    <div className="flex flex-col md:flex-row justify-between items-start gap-4 w-full mt-2 md:mt-1 xl:mt-2">
                         <div className="w-auto">
                             {product?.id !== 403 && (
                                 <>
@@ -410,7 +410,7 @@ const handleAddToCart = async () => {
                                                                     <div
                                                                         key={subOpt.id}
                                                                         onClick={() => handleSubOptionToggle(group.id, subOpt.id)}
-                                                                        className="flex items-center justify-between w-[220px] md:w-[260px] xl:w-[350px] cursor-pointer group"
+                                                                        className="flex items-center justify-between min-h-[44px] py-2 w-[220px] md:w-[260px] xl:w-[350px] cursor-pointer group"
                                                                     >
                                                                         <span className="font-inter font-normal text-[#6D6D6D] text-[12px] md:text-[14px] xl:text-[20px] leading-[150%] capitalize">
                                                                             {displayLabel}
@@ -437,7 +437,7 @@ const handleAddToCart = async () => {
 
                         {/* Mobile Buttons */}
                         {product?.id !== 403 && (
-                            <div className="flex md:hidden flex-col gap-3">
+                            <div className="flex md:hidden flex-row items-center gap-3 w-full">
                                 {isOutOfStock && (
                                     <p className="text-[#CC0000] font-bold font-inter text-[8px] text-center mb-1">
                                         Out of Stock

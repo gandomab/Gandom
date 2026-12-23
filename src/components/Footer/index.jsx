@@ -135,7 +135,7 @@ const Footer = () => {
                 </a>
                 <a href="mailto:customer@gandom.se" className="flex flex-row items-center gap-2 hover:underline">
                   <BsEnvelope className="flex-shrink-0 w-[12px] h-[12px] md:w-[24px] md:h-[24px] lg:w-[30px] lg:h-[30px]" />
-                  <p className="whitespace-nowrap text-[8px] md:text-[13px] lg:text-[20px]">: customer@gandom.se</p>
+                  <p className="break-all sm:whitespace-nowrap text-[8px] md:text-[13px] lg:text-[20px]">: customer@gandom.se</p>
                 </a>
               </div>
             </div>

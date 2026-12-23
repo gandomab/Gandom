@@ -1,6 +1,5 @@
 import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FaMapMarkerAlt } from 'react-icons/fa';
 import { PiEyeLight, PiEyeSlash } from 'react-icons/pi';
 import { useUser } from '../../contexts/UserContext';
 import TransitionPopup from '../TransitionPopup/TransitionPopup';
@@ -296,7 +295,10 @@ const RegisterForm = () => {
                 <div className="space-y-4 max-w-3xl">
                     <label className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[24px] leading-[130%] mb-2"><span className="text-red-500">*</span> Address:</label>
                     <input ref={addressLine1Ref} name="addressLine1" onChange={handleChange} className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.addressLine1 ? 'border border-[#CC0000]' : ''}`} required />
-                    <input ref={addressLine2Ref} name="addressLine2" onChange={handleChange} className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.addressLine2 ? 'border border-[#CC0000]' : ''}`} />
+                    <label htmlFor="register-address-line-2" className="block font-inter font-normal text-[10px] md:text-[14px] xl:text-[18px] leading-[130%] mb-2">
+                        Apartment, floor (optional)
+                    </label>
+                    <input id="register-address-line-2" ref={addressLine2Ref} name="addressLine2" onChange={handleChange} className={`w-full h-[20px] md:h-[41px] lg:h-[69px] bg-[#D9D9D9] p-4 md:p-5 rounded-[6px] md:rounded-[12px] lg:rounded-[20px] outline-none ${errors.addressLine2 ? 'border border-[#CC0000]' : ''}`} />
                     {errors.addressLine1 && <p className="text-[#CC0000] font-inter text-[10px] md:text-[12px] xl:text-[14px] mt-2">{errors.addressLine1}</p>}
                 </div>
 
@@ -384,12 +386,6 @@ const RegisterForm = () => {
                         />
                     </div>
                     {errors.whatsappNumber && <p className="text-[#CC0000] font-inter text-[10px] md:text-[12px] xl:text-[14px] mt-2">{errors.whatsappNumber}</p>}
-                </div>
-
-                {/* Stockholm Availability Notice */}
-                <div className="max-w-3xl flex items-center gap-2 font-inter font-semibold text-[10px] md:text-[14px] xl:text-[20px] leading-[130%] pt-1">
-                    <FaMapMarkerAlt className="text-[#E6B220] shrink-0" />
-                    <span>We currently deliver only within Stockholm County (Stockholms län).</span>
                 </div>
 
                 {/* Special Notes */}
